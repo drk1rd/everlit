@@ -1,0 +1,44 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+      placeholder: |
+        1. …
+        2. …
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The output of `everlit --version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      multiple: true
+      options:
+        - Server install or host
+        - Dashboard
+        - CLI or terminal session
+        - Laptop daemon (hands)
+        - GitHub
+        - Telegram
+        - An agent (Claude, ACP, plugin)
+  - type: textarea
+    id: doctor
+    attributes:
+      label: everlit doctor
+      description: The output of `everlit doctor` (laptop) and `everlit doctor --server` (server). Remove anything private.
+      render: text
