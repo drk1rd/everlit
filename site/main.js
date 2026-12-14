@@ -12,6 +12,22 @@ for (const el of document.querySelectorAll('.cmd')) {
   });
 }
 
+// The recorded demo plays while it is on screen. For reduced motion it stays on its poster, with
+// controls, so it only plays when asked to.
+const demo = document.querySelector('video.demo');
+if (demo) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    demo.controls = true;
+  } else if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) void demo.play().catch(() => (demo.controls = true));
+      else demo.pause();
+    }).observe(demo);
+  } else {
+    demo.controls = true;
+  }
+}
+
 // The replayed session in the hero: lines appear at the pace of a real session, then it starts
 // over. It stays still for people who prefer reduced motion, and without JavaScript the whole
 // transcript simply shows.

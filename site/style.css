@@ -452,8 +452,16 @@ figure {
   margin: 0;
 }
 
-.frame img {
+.frame img,
+.frame video {
   border: 1px solid var(--rule-strong);
+}
+
+video.demo {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #000;
 }
 
 figcaption {

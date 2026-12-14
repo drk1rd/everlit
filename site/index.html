@@ -62,10 +62,10 @@
       },
       "image": "https://everlit.drk1rd.com/assets/og.png",
       "screenshot": [
-        "https://everlit.drk1rd.com/assets/home.png",
         "https://everlit.drk1rd.com/assets/phone.png",
         "https://everlit.drk1rd.com/assets/terminal.png",
-        "https://everlit.drk1rd.com/assets/report.png"
+        "https://everlit.drk1rd.com/assets/report.png",
+        "https://everlit.drk1rd.com/assets/demo-poster.png"
       ],
       "downloadUrl": "https://github.com/drk1rd/everlit/releases/latest",
       "releaseNotes": "https://github.com/drk1rd/everlit/releases/tag/v0.1.0",
@@ -171,6 +171,16 @@
           }
         }
       ]
+    },
+    {
+      "@type": "VideoObject",
+      "@id": "https://everlit.drk1rd.com/#demo",
+      "name": "Everlit: a session from start to pull request",
+      "description": "A session started from the Everlit dashboard asks for approval to run a migration, is approved, finishes, and its diff is read.",
+      "thumbnailUrl": "https://everlit.drk1rd.com/assets/demo-poster.png",
+      "contentUrl": "https://everlit.drk1rd.com/assets/demo.mp4",
+      "uploadDate": "2026-12-14",
+      "duration": "PT21S"
     }
   ]
 }
@@ -229,11 +239,21 @@
           </p>
         </div>
         <figure class="frame">
-          <picture>
-            <source type="image/webp" srcset="/assets/home.webp" />
-            <img src="/assets/home.png" width="2200" height="1335" alt="The Everlit dashboard: sessions that need you, work in progress and today’s spend" loading="lazy" decoding="async" />
-          </picture>
-          <figcaption>The dashboard: what needs you, what is running, what it costs.</figcaption>
+          <video
+            class="demo"
+            poster="/assets/demo-poster.png"
+            width="1280"
+            height="800"
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            aria-label="Starting a session from the dashboard, approving its migration, and reading the diff"
+          >
+            <source src="/assets/demo.webm" type="video/webm" />
+            <source src="/assets/demo.mp4" type="video/mp4" />
+          </video>
+          <figcaption>A real session, recorded: started from the dashboard, a migration approved, the diff read.</figcaption>
         </figure>
         <div class="pair">
           <figure class="frame">

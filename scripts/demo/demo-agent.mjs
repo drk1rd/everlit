@@ -44,9 +44,11 @@ class Session {
   closed = false;
   turns = 0;
   cost = 0;
-  constructor(input, ctx) {
+  constructor(input, ctx, pace) {
     this.input = input;
     this.ctx = ctx;
+    // Milliseconds between steps, so a recorded demo reads at a human pace (0: as fast as possible).
+    this.pace = pace;
     this.prompt = input.firstMessage;
     this.emit({ type: 'agent_session', id: `demo-${input.sessionId}` });
     this.inbox.push(input.firstMessage);
@@ -79,6 +81,7 @@ class Session {
   }
   async tool(name, input, run) {
     const id = `t${++ids}`;
+    if (this.pace) await sleep(this.pace);
     this.emit({ type: 'tool_call', id, name, input });
     const d = await this.ctx.requestPermission({ toolName: name, input, toolUseId: id });
     if (this.closed) return false;
@@ -87,7 +90,9 @@ class Session {
       return false;
     }
     const summary = run ? await run() : 'done';
+    if (this.pace) await sleep(this.pace / 2);
     this.emit({ type: 'tool_result', id, ok: true, summary });
+    if (this.pace) await sleep(this.pace / 2);
     return true;
   }
   file(rel, content) {
@@ -247,7 +252,8 @@ class Session {
 }
 
 export default {
-  create() {
+  create(_ctx, options = {}) {
+    const pace = Number(options.pace ?? 0);
     return {
       id: 'demo',
       displayName: 'Demo agent',
@@ -261,7 +267,7 @@ export default {
         toolEnv: 'tools_only',
         streaming: false,
       },
-      start: (input, ctx) => new Session(input, ctx),
+      start: (input, ctx) => new Session(input, ctx, pace),
     };
   },
 };

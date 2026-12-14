@@ -4,7 +4,7 @@
 
 [everlit.drk1rd.com](https://everlit.drk1rd.com) · [Spec](docs/SPEC.md) · [Decisions](docs/adr) · [Changelog](CHANGELOG.md)
 
-![The Everlit dashboard: sessions that need you, work in progress, and the morning report](docs/screenshots/03-home.png)
+![Starting a session from the dashboard, approving its migration, and reading the diff](docs/demo.gif)
 
 - **Interactive and unattended in one place.** Plan with the agent in your terminal, approve from your phone, queue work for tonight. Every session ends as a branch and a draft pull request.
 - **A host you own.** One small service on your own server, reached only over your Tailscale network. No public ports and no hosted middleman.
@@ -16,11 +16,12 @@ More screens, on desktop, phone and in the terminal: [docs/screenshots](docs/scr
 
 ## Status
 
-Everlit is early: **v0.1.0**, built to the spec in [docs/SPEC.md](docs/SPEC.md).
+Everlit is early: **v0.2.0**, built to the spec in [docs/SPEC.md](docs/SPEC.md).
 
-- **Checked on every push** (CI): unit and integration tests; the dashboard in Chromium; and a full install with `install.sh` on a real systemd Ubuntu 24.04 server, driven end to end from owner setup to a laptop command, the diff, `everlit pull` and a restart.
+- **New in v0.2:** each session in its own container from the repo's `devcontainer.json`; Codex, Gemini CLI, OpenCode and Copilot CLI as one-line agent presets; the dashboard from a phone without Tailscale (opt-in); and the laptop daemon tested as a real Windows logon task. See the [changelog](CHANGELOG.md).
+- **Checked on every push** (CI): unit and integration tests, including session containers against real Docker; the dashboard in Chromium; a full install with `install.sh` on a real systemd Ubuntu 24.04 server, driven end to end; and the laptop daemon on Windows.
 - **Checked by hand:** the laptop daemon as a real macOS login service, and the live file mirror with Mutagen.
-- **Not yet proven in the wild:** long real-model sessions, the GitHub App flow on many accounts, the Windows service, and push notifications across phones. Reports are welcome in [issues](https://github.com/drk1rd/everlit/issues).
+- **Not yet proven in the wild:** long real-model sessions, the GitHub App flow on many accounts, and push notifications across phones. Reports are welcome in [issues](https://github.com/drk1rd/everlit/issues).
 
 ## How it works
 
@@ -90,6 +91,7 @@ Everlit carries in exactly where you are: your branch, commits you have not push
 | `everlit report`                                                   | Send the morning report now                                                                 |
 | `everlit hands status\|install\|uninstall`                         | The laptop daemon                                                                           |
 | `everlit doctor [--server]`                                        | Check this laptop, or the server                                                            |
+| `sudo everlit server public on\|off\|status`                       | The dashboard from the internet, through Tailscale Funnel                                   |
 
 Inside a session: `/go` build mode, `/plan` plan mode, `/stop`, `/tonight` send it to tonight's queue, `/cost`, `/detach`.
 
@@ -99,18 +101,35 @@ Inside a session: `/go` build mode, `/plan` plan mode, `/stop`, `/tonight` send 
 
 ## Agents
 
-Claude Code runs through the Claude Agent SDK and is the default. Other agents are added in `/etc/everlit/config.yaml`:
+Claude Code runs through the Claude Agent SDK and is the default. Other agents are one line each in `/etc/everlit/config.yaml`, with their keys in `/etc/everlit/everlit.env`:
 
 ```yaml
 agents:
   default: claude
   available:
-    - { type: acp, id: gemini, command: gemini, args: ['--acp'] }
-    - { type: acp, id: codex, command: codex-acp }
-    - { type: module, id: mine, module: ./agents/mine.js }
+    - { preset: codex } # CODEX_API_KEY or OPENAI_API_KEY in everlit.env
+    - { preset: gemini } # GEMINI_API_KEY; install with npm i -g @google/gemini-cli
+    - { preset: opencode }
+    - { preset: copilot }
+    - { type: acp, id: mine, command: my-agent, args: ['--acp'] }
+    - { type: module, id: plugin, module: ./agents/plugin.js }
 ```
 
-Any agent that speaks the Agent Client Protocol works with `type: acp`. A `module` is your own adapter, a JavaScript file exporting `defineAgentPlugin({ create })`; `packages/agent` has the interface and a conformance kit to test it against. Each adapter declares what it can do (plan mode, interrupt, resume, per-tool approval, cost reporting), and Everlit fills the gaps for agents that lack something. See [ADR 0003](docs/adr/0003-pluggable-agents.md).
+Presets expand to the agents' [Agent Client Protocol](https://agentclientprotocol.com) launch commands ([ADR 0014](docs/adr/0014-agent-presets.md)); any agent that speaks ACP works with `type: acp`. A `module` is your own adapter, a JavaScript file exporting `defineAgentPlugin({ create })`; `packages/agent` has the interface and a conformance kit to test it against. Each adapter declares what it can do (plan mode, interrupt, resume, per-tool approval, cost reporting), and Everlit fills the gaps for agents that lack something. See [ADR 0003](docs/adr/0003-pluggable-agents.md).
+
+## Session containers
+
+A repo with a `.devcontainer/devcontainer.json` runs each session in its own container made from it: the agent, every command it runs and the repo's setup run inside, with the session's worktree, the repo's git data and its caches mounted at the same paths. Nothing else from the server is visible. `container: off` in `.everlit/env.yaml` turns it off, and `container: <image>` uses an image without a devcontainer. The image must be Debian or Ubuntu based (most devcontainer images are). See [ADR 0012](docs/adr/0012-session-containers.md).
+
+## From a phone without Tailscale
+
+The dashboard is on your tailnet only. To reach it from a phone without Tailscale, turn on the public dashboard on the server:
+
+```bash
+sudo everlit server public on
+```
+
+It publishes a restricted copy of the dashboard with Tailscale Funnel at `https://<server>.<tailnet>.ts.net:8443`. You sign in as usual; laptops, pairing, setup and previews stay on the tailnet, and device tokens do not work there. `sudo everlit server public off` takes it down. See [ADR 0013](docs/adr/0013-public-dashboard.md).
 
 ## Configuration
 
@@ -138,7 +157,7 @@ Most settings live on the dashboard: limits, budgets, schedule, notifications, G
 - **Secrets** are encrypted at rest and reach only the agent's commands. The Anthropic API key is removed from the environment of every command the agent runs. GitHub tokens last an hour and never touch disk.
 - **Spend** is capped per session (dollars and turns) and per day.
 
-Sessions run as the unprivileged `everlit` user, so use a server dedicated to Everlit; per-session containers are planned. To report a vulnerability, see [SECURITY.md](SECURITY.md).
+Sessions run as the unprivileged `everlit` user, or in their own container when the repo has a devcontainer; use a server dedicated to Everlit. The public dashboard is off unless you turn it on. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Project layout
 
