@@ -780,7 +780,10 @@ export function DevicesPage() {
     mutationFn: (id: string) => del(`/v1/devices/${id}`),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['devices'] }),
   });
-  const command = code ? `npm i -g everlit && everlit login ${code.login_code}` : '';
+  // The installer comes from the project site, which installs the latest GitHub release.
+  const command = code
+    ? `curl -fsSL https://everlit.drk1rd.com/cli.sh | sh && everlit login ${code.login_code}`
+    : '';
   return (
     <div className="space-y-6">
       <PageTitle

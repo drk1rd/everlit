@@ -56,7 +56,13 @@ It installs whatever is missing (Node.js 22, git, Docker, mise, Tailscale), join
 
 **3. Connect GitHub** (Settings → Connect GitHub). Everlit registers its own private GitHub App, owned by you, and you pick the repos it may see. Then import a repo from the Repos page: Everlit clones it, prepares its environment and runs its tests once to prove the setup works.
 
-**4. Pair your laptop.** On the dashboard choose Devices → Pair a device and run the command it shows on your laptop. It installs the `everlit` command and the laptop daemon, which starts with the laptop and allows nothing until you edit `~/.everlit/hands.yaml`.
+**4. Pair your laptop.** On the dashboard choose Devices → Pair a device and run the command it shows on your laptop, which looks like this:
+
+```bash
+curl -fsSL https://everlit.drk1rd.com/cli.sh | sh && everlit login CODE@<server>.<tailnet>.ts.net
+```
+
+It installs the `everlit` command from the latest [release](https://github.com/drk1rd/everlit/releases) and pairs the laptop, which also installs the laptop daemon. The daemon starts with the laptop and allows nothing until you edit `~/.everlit/hands.yaml`. On Windows, without WSL, install with npm instead: `npm i -g https://github.com/drk1rd/everlit/releases/latest/download/everlit.tgz`.
 
 **5. Optional.** Open the dashboard on your phone (with Tailscale on) and add it to your home screen, then turn on notifications in Settings. Link Telegram in Settings for alerts and approve buttons away from Tailscale.
 

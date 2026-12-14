@@ -8,8 +8,8 @@
 # and Tailscale Serve for the dashboard. Safe to run again to upgrade.
 #
 # Environment:
-#   EVERLIT_VERSION      npm version to install (default: latest)
-#   EVERLIT_PACKAGE      install from this local .tgz instead of npm
+#   EVERLIT_VERSION      release to install, e.g. 0.1.0 (default: the latest GitHub release)
+#   EVERLIT_PACKAGE      install from this .tgz (path or URL) instead
 #   ANTHROPIC_API_KEY    used instead of prompting
 #   EVERLIT_SKIP_DOCKER=1     do not install Docker (repo services will be unavailable)
 #   EVERLIT_SKIP_TAILSCALE=1  do not install or start Tailscale (pass EVERLIT_PUBLIC_URL)
@@ -81,12 +81,17 @@ if [ "${EVERLIT_SKIP_TAILSCALE:-0}" != "1" ]; then
   fi
 fi
 
-say "Installing Everlit ${EVERLIT_VERSION:-latest}"
+# Everlit is distributed as a package attached to each GitHub release, not through the npm registry.
+releases=https://github.com/drk1rd/everlit/releases
 if [ -n "${EVERLIT_PACKAGE:-}" ]; then
-  npm install -g --no-fund --no-audit "$EVERLIT_PACKAGE" >/dev/null
+  package=$EVERLIT_PACKAGE
+elif [ -n "${EVERLIT_VERSION:-}" ]; then
+  package="$releases/download/v$EVERLIT_VERSION/everlit-$EVERLIT_VERSION.tgz"
 else
-  npm install -g --no-fund --no-audit "everlit@${EVERLIT_VERSION:-latest}" >/dev/null
+  package="$releases/latest/download/everlit.tgz"
 fi
+say "Installing Everlit ${EVERLIT_VERSION:-(latest release)}"
+npm install -g --no-fund --no-audit "$package" >/dev/null
 
 set -- server install
 [ -n "${EVERLIT_PUBLIC_URL:-}" ] && set -- "$@" --public-url "$EVERLIT_PUBLIC_URL"

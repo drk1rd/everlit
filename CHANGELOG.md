@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-14)
 
 The first release: everything in the v1 spec ([docs/SPEC.md](docs/SPEC.md)), apart from native phone apps, which are not in v1.
 

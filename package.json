@@ -15,7 +15,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "e2e:server": "bash scripts/e2e-server/run.sh",
-    "lint:sh": "shellcheck scripts/install.sh scripts/e2e-server/run.sh scripts/e2e-server/run-inside.sh",
+    "lint:sh": "shellcheck scripts/install.sh scripts/install-cli.sh scripts/e2e-server/run.sh scripts/e2e-server/run-inside.sh",
     "screenshots": "node scripts/demo/screenshots.mjs"
   },
   "devDependencies": {
