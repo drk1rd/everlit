@@ -52,7 +52,7 @@ export async function captureTerminal(
       });
       term.open(globalThis.document.getElementById('t'));
       const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-      await new Promise((r) => term.write(`\x1b[32m$\x1b[0m ${prompt}\r\n`, r));
+      await new Promise((r) => term.write(`\x1b[1m$\x1b[0m ${prompt}\r\n`, r));
       await new Promise((r) => term.write(bytes, r));
     },
     { b64, cols, rows, prompt: shown },

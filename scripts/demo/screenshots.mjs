@@ -156,9 +156,13 @@ async function shot(p, name, title, opts = {}) {
   await p.waitForLoadState('networkidle').catch(() => undefined);
   // Session pages scroll inside the page, so give them a taller window instead of fullPage.
   const before = p.viewportSize();
+  // Phone pages have a fixed tab bar that a full-page capture would draw mid-image, so they get
+  // a window as tall as their content; session pages scroll inside the page and get 1500 px.
+  const content = await p.evaluate(() => globalThis.document.documentElement.scrollHeight);
+  const session = p.url().includes('/sessions/') && !p.url().endsWith('/new');
   const tall =
     opts.height ??
-    (p.url().includes('/sessions/') && !p.url().endsWith('/new') ? (opts.phone ? 1500 : 1500) : 0);
+    (opts.phone ? Math.max(session ? 1500 : 0, before.height, content) : session ? 1500 : 0);
   if (tall) await p.setViewportSize({ width: before.width, height: tall });
   await sleep(opts.settle ?? 600);
   const file = `${name}.png`;
