@@ -4,10 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Everlit — self-hosted coding agents for Claude Code</title>
-    <meta
-      name="description"
-      content="Run Claude Code and other coding agents on a server you own. Start at your laptop, close the lid, approve from your phone, wake up to draft PRs. Open source."
-    />
+    <meta name="description" content="Run Claude Code and other coding agents on a server you own. Start at your laptop, close the lid, approve from your phone, wake up to draft PRs. Open source." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="author" content="drk1rd" />
     <link rel="canonical" href="https://everlit.drk1rd.com/" />
@@ -22,539 +19,540 @@
     <meta property="og:site_name" content="Everlit" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://everlit.drk1rd.com/" />
-    <meta
-      property="og:title"
-      content="Everlit — your coding agent keeps working after you close the lid"
-    />
-    <meta
-      property="og:description"
-      content="Run Claude Code and other coding agents on a server you own, and steer them from your laptop or phone. Self-hosted, open source."
-    />
+    <meta property="og:title" content="Everlit — your coding agent keeps working after you close the lid" />
+    <meta property="og:description" content="Run Claude Code and other coding agents on a server you own, and steer them from your laptop or phone. Self-hosted, open source." />
     <meta property="og:image" content="https://everlit.drk1rd.com/assets/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="Everlit: your coding agent keeps working after you close the lid."
-    />
+    <meta property="og:image:alt" content="Everlit: your coding agent keeps working after you close the lid." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="Everlit — your coding agent keeps working after you close the lid"
-    />
-    <meta
-      name="twitter:description"
-      content="Run Claude Code and other coding agents on a server you own, and steer them from your laptop or phone. Self-hosted, open source."
-    />
+    <meta name="twitter:title" content="Everlit — your coding agent keeps working after you close the lid" />
+    <meta name="twitter:description" content="Run Claude Code and other coding agents on a server you own, and steer them from your laptop or phone. Self-hosted, open source." />
     <meta name="twitter:image" content="https://everlit.drk1rd.com/assets/og.png" />
-    <meta
-      name="twitter:image:alt"
-      content="Everlit: your coding agent keeps working after you close the lid."
-    />
-    <link
-      rel="preload"
-      as="image"
-      href="/assets/overview.webp"
-      type="image/webp"
-      fetchpriority="high"
-    />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "WebSite",
-            "@id": "https://everlit.drk1rd.com/#website",
-            "url": "https://everlit.drk1rd.com/",
-            "name": "Everlit",
-            "description": "Run Claude Code and other coding agents on a server you own. Start at your laptop, close the lid, approve from your phone, wake up to draft PRs. Open source.",
-            "inLanguage": "en"
-          },
-          {
-            "@type": "SoftwareApplication",
-            "@id": "https://everlit.drk1rd.com/#app",
-            "name": "Everlit",
-            "url": "https://everlit.drk1rd.com/",
-            "description": "Run Claude Code and other coding agents on a server you own. Start at your laptop, close the lid, approve from your phone, wake up to draft PRs. Open source.",
-            "applicationCategory": "DeveloperApplication",
-            "applicationSubCategory": "Coding agent host",
-            "operatingSystem": "Linux (server); macOS, Linux and Windows (laptop)",
-            "softwareVersion": "0.1.0",
-            "license": "https://opensource.org/licenses/MIT",
-            "isAccessibleForFree": true,
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "USD"
-            },
-            "image": "https://everlit.drk1rd.com/assets/og.png",
-            "screenshot": [
-              "https://everlit.drk1rd.com/assets/overview.png",
-              "https://everlit.drk1rd.com/assets/phone.png",
-              "https://everlit.drk1rd.com/assets/terminal.png"
-            ],
-            "downloadUrl": "https://github.com/drk1rd/everlit/releases/latest",
-            "author": {
-              "@id": "https://everlit.drk1rd.com/#author"
-            },
-            "featureList": [
-              "Runs coding agents on your own server",
-              "Sessions survive a closed laptop",
-              "Web dashboard for phone and desktop with approvals",
-              "Laptop tools through an allowlist",
-              "Overnight queue and morning report",
-              "Every session ends as a draft pull request",
-              "Claude Code and Agent Client Protocol agents"
-            ]
-          },
-          {
-            "@type": "SoftwareSourceCode",
-            "@id": "https://everlit.drk1rd.com/#code",
-            "name": "everlit",
-            "codeRepository": "https://github.com/drk1rd/everlit",
-            "programmingLanguage": "TypeScript",
-            "license": "https://opensource.org/licenses/MIT",
-            "targetProduct": {
-              "@id": "https://everlit.drk1rd.com/#app"
-            },
-            "author": {
-              "@id": "https://everlit.drk1rd.com/#author"
-            }
-          },
-          {
-            "@type": "Person",
-            "@id": "https://everlit.drk1rd.com/#author",
-            "name": "drk1rd",
-            "url": "https://github.com/drk1rd"
-          },
-          {
-            "@type": "FAQPage",
-            "@id": "https://everlit.drk1rd.com/#faq",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "What is Everlit?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Everlit runs coding agents such as Claude Code on a server you own instead of on your laptop. You start and steer sessions from your terminal, a web dashboard on your phone, or Telegram, and every session ends as a branch and a draft pull request."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Does the agent keep working when my laptop is closed?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. The agent runs on your server, so closing the lid only closes your terminal's connection. The session carries on, and you can reattach from the laptop or the phone later with the full history."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "What do I need to run it?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "A Linux server used only for Everlit (Ubuntu 24.04 recommended, 2 GB of RAM or more), a Tailscale account, and an Anthropic API key for Claude Code or another agent you configure. Setup takes about ten minutes."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Which coding agents does it support?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Claude Code is built in through the Claude Agent SDK. Any agent that speaks the Agent Client Protocol, such as Gemini CLI or Codex, can be added in the configuration, and you can write your own adapter as a plugin module."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Is my code sent to anyone else?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "No. Everlit runs on your server and is reachable only on your Tailscale network. Your code goes only between your server, GitHub and the model provider you use. There is no Everlit cloud."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Can the agent run commands on my laptop?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Only the commands and folders you list in a file on your laptop, which the server cannot change. Every call is logged on both sides, and while the laptop sleeps those steps wait instead of failing."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Is Everlit free?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. Everlit is open source under the MIT license. You pay only for your own server and your model provider's usage, and each session has a spending cap."
-                }
-              }
-            ]
-          }
-        ]
-      }
-    </script>
+    <meta name="twitter:image:alt" content="Everlit: your coding agent keeps working after you close the lid." />
     <link rel="stylesheet" href="/style.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://everlit.drk1rd.com/#website",
+      "url": "https://everlit.drk1rd.com/",
+      "name": "Everlit",
+      "description": "Run Claude Code and other coding agents on a server you own. Start at your laptop, close the lid, approve from your phone, wake up to draft PRs. Open source.",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://everlit.drk1rd.com/#app",
+      "name": "Everlit",
+      "url": "https://everlit.drk1rd.com/",
+      "description": "Run Claude Code and other coding agents on a server you own. Start at your laptop, close the lid, approve from your phone, wake up to draft PRs. Open source.",
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Coding agent host",
+      "operatingSystem": "Linux (server); macOS, Linux and Windows (laptop)",
+      "softwareVersion": "0.1.0",
+      "license": "https://opensource.org/licenses/MIT",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "image": "https://everlit.drk1rd.com/assets/og.png",
+      "screenshot": [
+        "https://everlit.drk1rd.com/assets/home.png",
+        "https://everlit.drk1rd.com/assets/phone.png",
+        "https://everlit.drk1rd.com/assets/terminal.png",
+        "https://everlit.drk1rd.com/assets/report.png"
+      ],
+      "downloadUrl": "https://github.com/drk1rd/everlit/releases/latest",
+      "releaseNotes": "https://github.com/drk1rd/everlit/releases/tag/v0.1.0",
+      "author": {
+        "@id": "https://everlit.drk1rd.com/#author"
+      },
+      "featureList": [
+        "Runs coding agents on your own server",
+        "Sessions survive a closed laptop",
+        "Web dashboard for phone and desktop with approvals",
+        "Laptop tools through an allowlist",
+        "Overnight queue and morning report",
+        "Every session ends as a draft pull request",
+        "Claude Code and Agent Client Protocol agents"
+      ]
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "@id": "https://everlit.drk1rd.com/#code",
+      "name": "everlit",
+      "codeRepository": "https://github.com/drk1rd/everlit",
+      "programmingLanguage": "TypeScript",
+      "license": "https://opensource.org/licenses/MIT",
+      "targetProduct": {
+        "@id": "https://everlit.drk1rd.com/#app"
+      },
+      "author": {
+        "@id": "https://everlit.drk1rd.com/#author"
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://everlit.drk1rd.com/#author",
+      "name": "drk1rd",
+      "url": "https://github.com/drk1rd"
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://everlit.drk1rd.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Everlit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Everlit runs coding agents such as Claude Code on a server you own instead of on your laptop. You start and steer sessions from your terminal, a web dashboard on your phone, or Telegram, and every session ends as a branch and a draft pull request."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the agent keep working when my laptop is closed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The agent runs on your server, so closing the lid only closes your terminal's connection. The session carries on, and you can reattach from the laptop or the phone later with the full history."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is it different from remote-control apps?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Remote-control apps mirror a session that runs on your laptop, so the work stops when the laptop sleeps. Everlit runs the session on your server and treats the laptop as one window among several, plus a source of tools it can use while awake."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What do I need to run it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A Linux server used only for Everlit (Ubuntu 24.04 recommended, 2 GB of RAM or more), a Tailscale account, and an Anthropic API key for Claude Code or another agent you configure. Setup takes about ten minutes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which coding agents does it support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Claude Code is built in through the Claude Agent SDK. Any agent that speaks the Agent Client Protocol, such as Gemini CLI or Codex, can be added in the configuration, and you can write your own adapter as a plugin module."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is my code sent to anyone else?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Everlit runs on your server and is reachable only on your Tailscale network. Your code goes only between your server, GitHub and the model provider you use. There is no Everlit cloud."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can the agent run commands on my laptop?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only the commands and folders you list in a file on your laptop, which the server cannot change. Every call is logged on both sides, and while the laptop sleeps those steps wait instead of failing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Everlit free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Everlit is open source under the MIT license. You pay only for your own server and your model provider's usage, and each session has a spending cap."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
   </head>
   <body>
-    <header class="bar wrap">
-      <a class="mark" href="/" aria-label="Everlit home">EVERLIT</a>
-      <nav>
-        <a href="#day">How it works</a>
-        <a href="#install">Install</a>
-        <a href="https://github.com/drk1rd/everlit">GitHub</a>
-      </nav>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+      <div class="wrap bar-in">
+        <a class="mark" href="/" aria-label="Everlit, home">EVERLIT</a>
+        <nav aria-label="Sections">
+          <a href="#how">How it works</a>
+          <a href="#compare">Compare</a>
+          <a href="#setup">Set up</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <a class="gh" href="https://github.com/drk1rd/everlit">GitHub <span class="tag">v0.1.0</span></a>
+      </div>
     </header>
 
-    <main>
-      <section class="hero wrap">
-        <p class="eyebrow">v0.1.0 · open source · self-hosted</p>
-        <h1>Your coding agent keeps working after you close the lid.</h1>
-        <p class="lede">
-          Everlit runs Claude Code, and any agent you plug in, on a server you own. Start a session
-          at your laptop, steer it from your phone, and come back to a branch and a draft pull
-          request.
-        </p>
-        <div class="cmd" data-copy="curl -fsSL https://everlit.drk1rd.com/install.sh | sudo sh">
-          <code
-            ><span class="prompt">$</span> curl -fsSL https://everlit.drk1rd.com/install.sh | sudo
-            sh</code
-          >
-          <button type="button" aria-label="Copy the install command">Copy</button>
+    <main id="main">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <p class="eyebrow">Open source · self-hosted · <a href="https://github.com/drk1rd/everlit/releases/tag/v0.1.0">v0.1.0</a></p>
+        <h1 id="hero-title">Your coding agent keeps working after you close the lid.</h1>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="lede">
+              Everlit runs Claude Code, and any agent you plug in, on a server you own. Start a
+              session at your laptop, steer it from your phone, and come back to a branch and a draft
+              pull request.
+            </p>
+            <p class="cmd-label">Install on your server, Ubuntu 24.04</p>
+          <div class="cmd" data-copy="curl -fsSL https://everlit.drk1rd.com/install.sh | sudo sh">
+            <code><span class="prompt" aria-hidden="true">$</span> curl -fsSL https://everlit.drk1rd.com/install.sh | sudo sh</code>
+            <button type="button" aria-label="Copy: curl -fsSL https://everlit.drk1rd.com/install.sh | sudo sh">Copy</button>
+          </div>
+            <p class="links">
+              <a href="#setup">Setup takes ten minutes</a>
+              <a href="https://github.com/drk1rd/everlit">Read the source</a>
+            </p>
+          </div>
+          <figure class="term" aria-label="A session in the terminal, replayed">
+            <div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>~/code/shop</span></div>
+            <pre class="term-body" id="replay"><span class="ln ps"><span class="dim">~/code/shop</span> $ everlit</span><span class="ln meta">shop · new session · plan mode · running on host</span><span class="ln dim">carried in: main, 1 unpushed commit, 2 changed files</span><span class="ln agent"><b>agent</b>  Plan: a CheckoutButton that shows the cart total,</span><span class="ln agent">       tests for it, run on your laptop.</span><span class="ln you"><b>you</b>    /go</span><span class="ln tool">  ● Edit src/cart.ts <span class="dim">→ added cartTotal()</span></span><span class="ln tool">  ● Write src/checkout-button.tsx</span><span class="ln tool">  ● laptop: npm test <span class="dim">→ exit 0 · 12 tests passed</span></span><span class="ln rule">── 18:05 lid closed · still running on host ──</span><span class="ln ask">  <span class="inv">◆ approval needed: npm run db:migrate</span></span><span class="ln dim">  ◆ approved from phone · 21:30</span><span class="ln done">✓ ready for review · draft PR opened · $0.06</span></pre>
+            <figcaption>A day of one session, replayed. The session runs on your server the whole time.</figcaption>
+          </figure>
         </div>
-        <p class="note">
-          Runs on Ubuntu 24.04 over Tailscale. About ten minutes from a fresh server to your first
-          session. <a href="#install">Setup</a>
-        </p>
       </section>
 
-      <figure class="shot wrap">
-        <picture>
-          <source type="image/webp" srcset="/assets/overview.webp" />
-          <img
-            fetchpriority="high"
-            decoding="async"
-            src="/assets/overview.png"
-            width="1800"
-            height="1749"
-            alt="The Everlit dashboard: sessions that need you, work in progress, and the morning report"
-          />
-        </picture>
-      </figure>
-
-      <section id="day" class="wrap section">
+      <section id="how" class="wrap section" aria-labelledby="how-title">
         <div class="head">
-          <h2>One day with it</h2>
+          <h2 id="how-title">One session, every device</h2>
           <p>
-            The agent never runs on your laptop. It runs on your server, and every device is a
-            window onto the same session.
+            The agent never runs on your laptop. It runs on your server, and the terminal, the
+            dashboard on your phone and Telegram are all windows onto the same live session.
           </p>
         </div>
+        <figure class="frame">
+          <picture>
+            <source type="image/webp" srcset="/assets/home.webp" />
+            <img src="/assets/home.png" width="2200" height="1335" alt="The Everlit dashboard: sessions that need you, work in progress and today’s spend" loading="lazy" decoding="async" />
+          </picture>
+          <figcaption>The dashboard: what needs you, what is running, what it costs.</figcaption>
+        </figure>
+        <div class="pair">
+          <figure class="frame">
+            <picture>
+            <source type="image/webp" srcset="/assets/terminal.webp" />
+            <img src="/assets/terminal.png" width="1500" height="507" alt="An Everlit session in the terminal, waiting for an approval" loading="lazy" decoding="async" />
+          </picture>
+            <figcaption>In the terminal, it reads like Claude Code.</figcaption>
+          </figure>
+          <figure class="frame phone">
+            <picture>
+            <source type="image/webp" srcset="/assets/phone.webp" />
+            <img src="/assets/phone.png" width="600" height="1108" alt="The same session on a phone, with Approve and Deny" loading="lazy" decoding="async" />
+          </picture>
+            <figcaption>On your phone, the same session.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="day" class="wrap section split" aria-labelledby="day-title">
+        <div class="side">
+          <h2 id="day-title">One day with it</h2>
+          <p>From the first plan to the pull request, without keeping the laptop open.</p>
+        </div>
         <ol class="day">
-          <li>
-            <time>09:12</time>
-            <div>
-              <h3>At your desk</h3>
-              <p>
-                Type <code>everlit</code> in a project folder. The session opens in your terminal,
-                carrying your branch and uncommitted work, and starts in plan mode. Type
-                <code>/go</code> when you agree with the plan.
-              </p>
-            </div>
-          </li>
-          <li>
-            <time>12:40</time>
-            <div>
-              <h3>It needs your machine</h3>
-              <p>
-                For things only your laptop has, a test against the local database or a simulator,
-                the agent asks your laptop, which runs only the commands you allowed.
-              </p>
-            </div>
-          </li>
-          <li>
-            <time>18:05</time>
-            <div>
-              <h3>You close the lid</h3>
-              <p>Nothing stops and nothing restarts. The session carries on on your server.</p>
-            </div>
-          </li>
-          <li>
-            <time>21:30</time>
-            <div>
-              <h3>On your phone</h3>
-              <p>
-                A migration needs your approval. Approve it from the dashboard, or from Telegram,
-                and the agent continues.
-              </p>
-            </div>
-          </li>
-          <li>
-            <time>01:00</time>
-            <div>
-              <h3>Overnight</h3>
-              <p>
-                Work you queued for tonight starts by itself, each session on its own branch and
-                within its budget.
-              </p>
-            </div>
-          </li>
-          <li>
-            <time>07:30</time>
-            <div>
-              <h3>The morning report</h3>
-              <p>
-                What finished, which pull requests are ready, what needs your call, and what it
-                cost.
-              </p>
-            </div>
-          </li>
-          <li>
-            <time>09:00</time>
-            <div>
-              <h3>Back at your laptop</h3>
-              <p>
-                <code>everlit pull</code> checks out the session's branch in your own clone, with
-                every change.
-              </p>
-            </div>
-          </li>
+            <li>
+              <time>09:12</time>
+              <div>
+                <h3>At your desk</h3>
+                <p>Type <code>everlit</code> in a project folder. The session opens in your terminal with your branch and uncommitted work, and starts in plan mode. Type <code>/go</code> when you agree with the plan.</p>
+              </div>
+            </li>
+            <li>
+              <time>12:40</time>
+              <div>
+                <h3>It needs your machine</h3>
+                <p>A test against your local database, or a simulator. The agent asks your laptop, which runs only the commands you allowed.</p>
+              </div>
+            </li>
+            <li>
+              <time>18:05</time>
+              <div>
+                <h3>You close the lid</h3>
+                <p>Nothing stops and nothing restarts. The session carries on on your server.</p>
+              </div>
+            </li>
+            <li>
+              <time>21:30</time>
+              <div>
+                <h3>On your phone</h3>
+                <p>A migration needs your approval. Approve it from the dashboard or Telegram, and the agent continues.</p>
+              </div>
+            </li>
+            <li>
+              <time>01:00</time>
+              <div>
+                <h3>Overnight</h3>
+                <p>Work you queued for tonight starts by itself, each session on its own branch and within its budget.</p>
+              </div>
+            </li>
+            <li>
+              <time>07:30</time>
+              <div>
+                <h3>The morning report</h3>
+                <p>What finished, which pull requests are ready, what needs your call, and what it cost.</p>
+              </div>
+            </li>
+            <li>
+              <time>09:00</time>
+              <div>
+                <h3>Back at your laptop</h3>
+                <p><code>everlit pull</code> checks out the session’s branch in your own clone, with every change.</p>
+              </div>
+            </li>
         </ol>
       </section>
 
-      <section class="wrap section pair">
-        <figure>
-          <picture>
-            <source type="image/webp" srcset="/assets/terminal.webp" />
-            <img
-              decoding="async"
-              src="/assets/terminal.png"
-              width="1500"
-              height="507"
-              loading="lazy"
-              alt="An Everlit session in the terminal, waiting for an approval"
-            />
+      <section class="wrap section" aria-labelledby="back-title">
+        <div class="head">
+          <h2 id="back-title">What you come back to</h2>
+          <p>
+            A morning report on the dashboard and in Telegram, and for every session a summary, a
+            diff and a draft pull request on its own branch.
+          </p>
+        </div>
+        <div class="duo">
+          <figure class="frame">
+            <picture>
+            <source type="image/webp" srcset="/assets/report.webp" />
+            <img src="/assets/report.png" width="1600" height="932" alt="The morning report: what finished, what needs your call, what failed and what it cost" loading="lazy" decoding="async" />
           </picture>
-          <figcaption>In the terminal, the session reads like Claude Code.</figcaption>
-        </figure>
-        <figure class="phone">
-          <picture>
-            <source type="image/webp" srcset="/assets/phone.webp" />
-            <img
-              decoding="async"
-              src="/assets/phone.png"
-              width="600"
-              height="1108"
-              loading="lazy"
-              alt="The same session on a phone, with Approve and Deny"
-            />
+            <figcaption>The morning report.</figcaption>
+          </figure>
+          <figure class="frame">
+            <picture>
+            <source type="image/webp" srcset="/assets/diff.webp" />
+            <img src="/assets/diff.png" width="1600" height="1035" alt="A session’s changes, file by file" loading="lazy" decoding="async" />
           </picture>
-          <figcaption>On your phone, the same session.</figcaption>
-        </figure>
+            <figcaption>Every change, readable on any screen.</figcaption>
+          </figure>
+        </div>
       </section>
 
-      <section class="wrap section">
+      <section id="built" class="wrap section" aria-labelledby="built-title">
         <div class="head">
-          <h2>How it is built</h2>
+          <h2 id="built-title">How it is built</h2>
+          <p>Small, private by default, and careful with your machine and your money.</p>
         </div>
         <dl class="facts">
           <div>
             <dt>Your server</dt>
-            <dd>
-              The agent runs on a machine you control. Your code and tokens pass only between it,
-              GitHub and the model provider.
-            </dd>
+            <dd>The agent runs on a machine you control. Your code and tokens pass only between it, GitHub and the model provider.</dd>
           </div>
           <div>
             <dt>No public ports</dt>
-            <dd>
-              The host is reachable only on your Tailscale network. GitHub and Telegram are reached
-              outbound; nothing calls in.
-            </dd>
+            <dd>The host is reachable only on your Tailscale network. GitHub and Telegram are reached outbound; nothing calls in.</dd>
           </div>
           <div>
             <dt>Your laptop, your rules</dt>
-            <dd>
-              A small daemon runs only the commands and folders you list, and logs every call. While
-              the laptop sleeps, that step waits instead of failing.
-            </dd>
+            <dd>A small daemon runs only the commands and folders you list, and logs every call. While the laptop sleeps, that step waits instead of failing.</dd>
           </div>
           <div>
             <dt>Ends as a pull request</dt>
-            <dd>
-              Every session works on its own branch and finishes as a draft pull request. Everlit
-              never pushes to your default branch.
-            </dd>
+            <dd>Every session works on its own branch and finishes as a draft pull request. Everlit never pushes to your default branch.</dd>
           </div>
           <div>
             <dt>Spending has limits</dt>
-            <dd>
-              Each session has a dollar and turn cap, and a daily cap stops new work for the day.
-            </dd>
+            <dd>Each session has a dollar and turn cap, and a daily cap stops new work for the day.</dd>
           </div>
           <div>
             <dt>Any agent</dt>
-            <dd>
-              Claude Code is built in. Gemini CLI, Codex or anything that speaks the Agent Client
-              Protocol plugs in with a few lines of config.
-            </dd>
+            <dd>Claude Code is built in. Gemini CLI, Codex or anything that speaks the Agent Client Protocol plugs in with a few lines of config.</dd>
           </div>
         </dl>
-        <pre
-          class="diagram"
-          aria-label="Architecture: laptop, phone and Telegram connect over Tailscale to your server, which talks to the model provider and GitHub"
-        >
- laptop     everlit + hands ──┐
- phone      dashboard ────────┼── Tailscale ──▶  your server  ──▶  model provider
- telegram   optional ─────────┘                  everlit-host  ──▶  GitHub</pre>
+        <figure class="diagram-wrap">
+          <svg class="diagram" viewBox="0 0 1000 300" role="img" aria-labelledby="diagram-title">
+            <title id="diagram-title">Your laptop, phone and Telegram connect over Tailscale to your server, which runs the agents and talks outbound to the model provider and GitHub.</title>
+            <g class="node"><rect x="1" y="20" width="210" height="64" /><text x="20" y="48">Laptop</text><text class="sub" x="20" y="70">everlit + hands daemon</text></g>
+            <g class="node"><rect x="1" y="118" width="210" height="64" /><text x="20" y="146">Phone or browser</text><text class="sub" x="20" y="168">dashboard, push</text></g>
+            <g class="node quiet"><rect x="1" y="216" width="210" height="64" /><text x="20" y="244">Telegram</text><text class="sub" x="20" y="266">optional</text></g>
+            <path class="wire" d="M211 52 H290 V150 M211 150 H290 M211 248 H290 V150 H370" />
+            <text class="label" x="300" y="138">Tailscale</text>
+            <path class="tip" d="M370 150 l-9 -5 v10 z" />
+            <g class="node strong"><rect x="371" y="40" width="270" height="220" /><text x="392" y="74">Your server</text><text class="sub" x="392" y="96">everlit-host</text><text class="item" x="392" y="140">runs the agents</text><text class="item" x="392" y="166">a worktree per session</text><text class="item" x="392" y="192">queue, budgets, approvals</text><text class="item" x="392" y="218">reports, memory</text></g>
+            <path class="wire" d="M641 100 H760 M641 200 H760" />
+            <path class="tip" d="M760 100 l-9 -5 v10 z M760 200 l-9 -5 v10 z" />
+            <text class="label" x="652" y="150">outbound only</text>
+            <g class="node"><rect x="761" y="68" width="238" height="64" /><text x="780" y="96">Model provider</text><text class="sub" x="780" y="118">Anthropic, or your agent’s</text></g>
+            <g class="node"><rect x="761" y="168" width="238" height="64" /><text x="780" y="196">GitHub</text><text class="sub" x="780" y="218">branches and draft PRs</text></g>
+          </svg>
+        </figure>
       </section>
 
-      <figure class="shot wrap">
-        <picture>
-          <source type="image/webp" srcset="/assets/changes.webp" />
-          <img
-            decoding="async"
-            src="/assets/changes.png"
-            width="1536"
-            height="1090"
-            loading="lazy"
-            alt="A session's changes, file by file"
-          />
-        </picture>
-        <figcaption>
-          Read the diff from anywhere, before you mark the pull request ready.
-        </figcaption>
-      </figure>
-
-      <section id="install" class="wrap section">
+      <section id="compare" class="wrap section" aria-labelledby="compare-title">
         <div class="head">
-          <h2>Set up</h2>
+          <h2 id="compare-title">Where it fits</h2>
           <p>
-            You need a Linux server used only for Everlit, a Tailscale account and an Anthropic API
-            key.
+            Each kind of tool does part of this. Everlit puts the parts together on a server you
+            own. Kinds of tools, not products; individual tools vary.
           </p>
+        </div>
+        <div class="table-wrap">
+          <table class="compare">
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col">Everlit</th>
+                <th scope="col">Remote-control apps</th>
+                <th scope="col">Overnight scripts</th>
+                <th scope="col">Hosted agent clouds</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Keeps working while your laptop sleeps</th>
+                <td><span class="m yes">Yes</span></td><td><span class="m no">No</span></td><td><span class="m yes">Yes</span></td><td><span class="m yes">Yes</span></td>
+              </tr>
+              <tr>
+                <th scope="row">A live session you steer from any device</th>
+                <td><span class="m yes">Yes</span></td><td><span class="m yes">Yes</span></td><td><span class="m no">No</span></td><td><span class="m yes">Yes</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Runs on hardware you control</th>
+                <td><span class="m yes">Yes</span></td><td><span class="m yes">Yes</span></td><td><span class="m yes">Yes</span></td><td><span class="m no">No</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Uses tools only your laptop has</th>
+                <td><span class="m yes">Yes</span></td><td><span class="m yes">Yes</span></td><td><span class="m no">No</span></td><td><span class="m no">No</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Overnight queue and a morning report</th>
+                <td><span class="m yes">Yes</span></td><td><span class="m no">No</span></td><td><span class="m some">Some</span></td><td><span class="m some">Some</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Every session ends as a draft pull request</th>
+                <td><span class="m yes">Yes</span></td><td><span class="m no">No</span></td><td><span class="m some">Some</span></td><td><span class="m yes">Yes</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="setup" class="wrap section split" aria-labelledby="setup-title">
+        <div class="side">
+          <h2 id="setup-title">Set up in ten minutes</h2>
+          <p>You need:</p>
+          <ul class="needs">
+            <li>A Linux server used only for Everlit</li>
+            <li>A Tailscale account</li>
+            <li>An Anthropic API key</li>
+            <li>Node.js 22 on your laptop</li>
+          </ul>
         </div>
         <ol class="steps">
           <li>
             <h3>Install the host</h3>
-            <p>
-              On a fresh Ubuntu 24.04 server. It installs what is missing and prints your address.
-            </p>
+            <p>On a fresh Ubuntu 24.04 server. It installs what is missing and prints your address.</p>
             <div class="cmd" data-copy="curl -fsSL https://everlit.drk1rd.com/install.sh | sudo sh">
-              <code
-                ><span class="prompt">$</span> curl -fsSL https://everlit.drk1rd.com/install.sh |
-                sudo sh</code
-              >
-              <button type="button" aria-label="Copy">Copy</button>
-            </div>
+            <code><span class="prompt" aria-hidden="true">$</span> curl -fsSL https://everlit.drk1rd.com/install.sh | sudo sh</code>
+            <button type="button" aria-label="Copy: curl -fsSL https://everlit.drk1rd.com/install.sh | sudo sh">Copy</button>
+          </div>
           </li>
           <li>
             <h3>Create your account</h3>
-            <p>
-              Open the address on a device in your tailnet. Use a passkey, or a password and an
-              authenticator code.
-            </p>
+            <p>Open the address on a device in your tailnet. Use a passkey, or a password and an authenticator code.</p>
           </li>
           <li>
             <h3>Connect GitHub</h3>
-            <p>
-              Everlit registers its own private GitHub App, owned by you. Pick the repos it may see,
-              then import one.
-            </p>
+            <p>Everlit registers its own private GitHub App, owned by you. Pick the repos it may see, then import one.</p>
           </li>
           <li>
             <h3>Pair your laptop</h3>
-            <p>
-              Install the <code>everlit</code> command, then run the login command from Devices →
-              Pair a device on your dashboard. Needs Node.js 22.
-            </p>
+            <p>Install the <code>everlit</code> command, then run the login command from Devices → Pair a device on your dashboard.</p>
             <div class="cmd" data-copy="curl -fsSL https://everlit.drk1rd.com/cli.sh | sh">
-              <code
-                ><span class="prompt">$</span> curl -fsSL https://everlit.drk1rd.com/cli.sh |
-                sh</code
-              >
-              <button type="button" aria-label="Copy the laptop install command">Copy</button>
-            </div>
+            <code><span class="prompt" aria-hidden="true">$</span> curl -fsSL https://everlit.drk1rd.com/cli.sh | sh</code>
+            <button type="button" aria-label="Copy: curl -fsSL https://everlit.drk1rd.com/cli.sh | sh">Copy</button>
+          </div>
           </li>
         </ol>
       </section>
-      <section id="faq" class="wrap section">
-        <div class="head">
-          <h2>Questions</h2>
-          <p>
-            Anything else is in the
-            <a href="https://github.com/drk1rd/everlit#readme">README</a> and the
-            <a href="https://github.com/drk1rd/everlit/blob/main/docs/SPEC.md">spec</a>.
-          </p>
+
+      <section id="faq" class="wrap section split" aria-labelledby="faq-title">
+        <div class="side">
+          <h2 id="faq-title">Questions</h2>
+          <p>Anything else is in the <a href="https://github.com/drk1rd/everlit#readme">README</a> and the <a href="https://github.com/drk1rd/everlit/blob/main/docs/SPEC.md">spec</a>.</p>
         </div>
         <div class="faq">
           <details>
             <summary><h3>What is Everlit?</h3></summary>
-            <p>
-              Everlit runs coding agents such as Claude Code on a server you own instead of on your
-              laptop. You start and steer sessions from your terminal, a web dashboard on your
-              phone, or Telegram, and every session ends as a branch and a draft pull request.
-            </p>
+            <p>Everlit runs coding agents such as Claude Code on a server you own instead of on your laptop. You start and steer sessions from your terminal, a web dashboard on your phone, or Telegram, and every session ends as a branch and a draft pull request.</p>
           </details>
           <details>
             <summary><h3>Does the agent keep working when my laptop is closed?</h3></summary>
-            <p>
-              Yes. The agent runs on your server, so closing the lid only closes your terminal's
-              connection. The session carries on, and you can reattach from the laptop or the phone
-              later with the full history.
-            </p>
+            <p>Yes. The agent runs on your server, so closing the lid only closes your terminal&#x27;s connection. The session carries on, and you can reattach from the laptop or the phone later with the full history.</p>
+          </details>
+          <details>
+            <summary><h3>How is it different from remote-control apps?</h3></summary>
+            <p>Remote-control apps mirror a session that runs on your laptop, so the work stops when the laptop sleeps. Everlit runs the session on your server and treats the laptop as one window among several, plus a source of tools it can use while awake.</p>
           </details>
           <details>
             <summary><h3>What do I need to run it?</h3></summary>
-            <p>
-              A Linux server used only for Everlit (Ubuntu 24.04 recommended, 2 GB of RAM or more),
-              a Tailscale account, and an Anthropic API key for Claude Code or another agent you
-              configure. Setup takes about ten minutes.
-            </p>
+            <p>A Linux server used only for Everlit (Ubuntu 24.04 recommended, 2 GB of RAM or more), a Tailscale account, and an Anthropic API key for Claude Code or another agent you configure. Setup takes about ten minutes.</p>
           </details>
           <details>
             <summary><h3>Which coding agents does it support?</h3></summary>
-            <p>
-              Claude Code is built in through the Claude Agent SDK. Any agent that speaks the Agent
-              Client Protocol, such as Gemini CLI or Codex, can be added in the configuration, and
-              you can write your own adapter as a plugin module.
-            </p>
+            <p>Claude Code is built in through the Claude Agent SDK. Any agent that speaks the Agent Client Protocol, such as Gemini CLI or Codex, can be added in the configuration, and you can write your own adapter as a plugin module.</p>
           </details>
           <details>
             <summary><h3>Is my code sent to anyone else?</h3></summary>
-            <p>
-              No. Everlit runs on your server and is reachable only on your Tailscale network. Your
-              code goes only between your server, GitHub and the model provider you use. There is no
-              Everlit cloud.
-            </p>
+            <p>No. Everlit runs on your server and is reachable only on your Tailscale network. Your code goes only between your server, GitHub and the model provider you use. There is no Everlit cloud.</p>
           </details>
           <details>
             <summary><h3>Can the agent run commands on my laptop?</h3></summary>
-            <p>
-              Only the commands and folders you list in a file on your laptop, which the server
-              cannot change. Every call is logged on both sides, and while the laptop sleeps those
-              steps wait instead of failing.
-            </p>
+            <p>Only the commands and folders you list in a file on your laptop, which the server cannot change. Every call is logged on both sides, and while the laptop sleeps those steps wait instead of failing.</p>
           </details>
           <details>
             <summary><h3>Is Everlit free?</h3></summary>
-            <p>
-              Yes. Everlit is open source under the MIT license. You pay only for your own server
-              and your model provider's usage, and each session has a spending cap.
-            </p>
+            <p>Yes. Everlit is open source under the MIT license. You pay only for your own server and your model provider&#x27;s usage, and each session has a spending cap.</p>
           </details>
         </div>
       </section>
+
+      <section class="wrap closing" aria-labelledby="close-title">
+        <h2 id="close-title">Close the lid. It keeps going.</h2>
+        <div class="cmd" data-copy="curl -fsSL https://everlit.drk1rd.com/install.sh | sudo sh">
+            <code><span class="prompt" aria-hidden="true">$</span> curl -fsSL https://everlit.drk1rd.com/install.sh | sudo sh</code>
+            <button type="button" aria-label="Copy: curl -fsSL https://everlit.drk1rd.com/install.sh | sudo sh">Copy</button>
+          </div>
+        <p class="links">
+          <a href="https://github.com/drk1rd/everlit">Star it on GitHub</a>
+          <a href="https://github.com/drk1rd/everlit/releases">Releases</a>
+          <a href="https://github.com/drk1rd/everlit/blob/main/CHANGELOG.md">Changelog</a>
+        </p>
+      </section>
     </main>
 
-    <footer class="wrap foot">
-      <p>
-        Everlit is open source under the MIT license. It is early: read the
-        <a href="https://github.com/drk1rd/everlit/blob/main/docs/SPEC.md">spec</a>, and tell us
-        what breaks in <a href="https://github.com/drk1rd/everlit/issues">issues</a>.
-      </p>
-      <p class="small">
-        <a href="https://github.com/drk1rd/everlit">github.com/drk1rd/everlit</a>
-        <span>Made by <a href="https://github.com/drk1rd">drk1rd</a></span>
-      </p>
+    <footer class="foot">
+      <div class="wrap foot-in">
+        <div>
+          <a class="mark" href="/">EVERLIT</a>
+          <p>Self-hosted coding agents. Open source under the MIT license.</p>
+        </div>
+        <nav aria-label="Page">
+          <h2>Page</h2>
+          <a href="#how">How it works</a>
+          <a href="#compare">Compare</a>
+          <a href="#setup">Set up</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <nav aria-label="Project">
+          <h2>Project</h2>
+          <a href="https://github.com/drk1rd/everlit">GitHub</a>
+          <a href="https://github.com/drk1rd/everlit/releases">Releases</a>
+          <a href="https://github.com/drk1rd/everlit/blob/main/docs/SPEC.md">Spec</a>
+          <a href="https://github.com/drk1rd/everlit/blob/main/CONTRIBUTING.md">Contributing</a>
+          <a href="https://github.com/drk1rd/everlit/blob/main/SECURITY.md">Security</a>
+        </nav>
+        <p class="fine">Made by <a href="https://github.com/drk1rd">drk1rd</a>. Everlit is early; tell us what breaks in <a href="https://github.com/drk1rd/everlit/issues">issues</a>.</p>
+      </div>
     </footer>
 
     <script src="/main.js" defer></script>
