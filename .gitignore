@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+.env
+*.log
+.everlit-dev/
+playwright-report/
+test-results/
+apps/web/test-results/
+apps/web/playwright-report/
+apps/cli/README.md
+apps/cli/LICENSE
+apps/cli/*.tgz
