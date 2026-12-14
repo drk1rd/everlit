@@ -1,3 +1,4 @@
+import { spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -55,6 +56,44 @@ export async function handsRun(io: Io): Promise<void> {
     process.once('SIGTERM', stop);
     process.once('SIGINT', stop);
   });
+}
+
+/**
+ * `everlit hands run --supervise`: run the daemon as a child process and start it again whenever
+ * it exits, with growing back-off. Windows' Task Scheduler restarts a task that fails to start,
+ * not a process that dies later, so the Windows logon task runs this; launchd and systemd
+ * restart the daemon themselves.
+ */
+export async function handsSupervise(io: Io, entry = process.argv[1]!): Promise<void> {
+  let stopping = false;
+  let child: ChildProcess | undefined;
+  let delay = 1000;
+  const stop = () => {
+    stopping = true;
+    child?.kill();
+  };
+  io.signal?.addEventListener('abort', stop);
+  process.once('SIGTERM', stop);
+  process.once('SIGINT', stop);
+  while (!stopping) {
+    const started = Date.now();
+    child = spawn(process.execPath, [entry, 'hands', 'run'], {
+      stdio: 'inherit',
+      env: process.env,
+    });
+    const code = await new Promise<number | null>((resolve) => {
+      child!.once('exit', (c) => resolve(c));
+      child!.once('error', () => resolve(-1));
+    });
+    if (stopping) break;
+    // A daemon that ran for a while gets restarted at once; one that keeps dying backs off.
+    delay = Date.now() - started > 60_000 ? 1000 : Math.min(delay * 2, 30_000);
+    out(
+      io,
+      `${new Date().toISOString()} the daemon exited (${code}); starting it again in ${delay / 1000}s`,
+    );
+    await new Promise((r) => setTimeout(r, delay));
+  }
 }
 
 /** `everlit hands status`: what this laptop allows, whether the host sees it, recent calls. */

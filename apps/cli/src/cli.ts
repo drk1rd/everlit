@@ -13,7 +13,13 @@ import {
   stopCommand,
 } from './commands/manage.js';
 import { sessionCommand } from './commands/session.js';
-import { handsInstall, handsRun, handsStatus, handsUninstall } from './commands/hands.js';
+import {
+  handsInstall,
+  handsRun,
+  handsSupervise,
+  handsStatus,
+  handsUninstall,
+} from './commands/hands.js';
 import { openCommand, pullCommand } from './commands/mirror.js';
 import { serverDoctor, serverInstall, serverPublic } from './commands/server.js';
 import { CliError, err, type Io } from './io.js';
@@ -114,7 +120,8 @@ function program(io: Io): Command {
   hands
     .command('run')
     .description('run the daemon in the foreground')
-    .action(() => handsRun(io));
+    .option('--supervise', 'restart the daemon whenever it exits (used by the Windows logon task)')
+    .action((o: { supervise?: boolean }) => (o.supervise ? handsSupervise(io) : handsRun(io)));
   hands
     .command('install')
     .description('start the daemon with this laptop')

@@ -117,7 +117,7 @@ describe('service install plans', () => {
     expect(xml).toContain('<UserId>LAPTOP\\sam</UserId>');
     expect(xml).toContain('<Command>C:\\node.exe</Command>');
     expect(xml).toContain(
-      '<Arguments>&quot;C:\\everlit\\main.js&quot; &quot;hands&quot; &quot;run&quot;</Arguments>',
+      '<Arguments>&quot;C:\\everlit\\main.js&quot; &quot;hands&quot; &quot;run&quot; &quot;--supervise&quot;</Arguments>',
     );
     expect(win.commands[0]).toEqual([
       'schtasks',

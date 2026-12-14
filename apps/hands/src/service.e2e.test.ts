@@ -163,7 +163,7 @@ describe.skipIf(!enabled)('hands daemon as a real login service', () => {
     expect(await run()).toMatchObject({ ok: true, summary: 'exit 0' });
 
     // The service manager restarts the daemon if it dies: KeepAlive (launchd), Restart=always
-    // (systemd), or the task's restart-on-failure (Windows, which waits a minute).
+    // (systemd), or on Windows the supervisor the logon task runs.
     const pid =
       process.platform === 'win32'
         ? (
@@ -172,7 +172,7 @@ describe.skipIf(!enabled)('hands daemon as a real login service', () => {
               [
                 '-NoProfile',
                 '-Command',
-                "(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -like '*main.js*hands*run*' } | Select-Object -First 1).ProcessId",
+                "(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -like '*main.js*hands*run*' -and $_.CommandLine -notlike '*--supervise*' } | Select-Object -First 1).ProcessId",
               ],
               { check: false },
             )

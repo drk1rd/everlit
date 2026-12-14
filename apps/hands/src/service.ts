@@ -153,10 +153,8 @@ WantedBy=default.target
     <Exec>
       <Command>${esc(opts.node)}</Command>
       <Arguments>${esc(
-        args
-          .slice(1)
-          .map((a) => `"${a}"`)
-          .join(' '),
+        // The supervisor restarts the daemon if it dies (Task Scheduler would not).
+        [...args.slice(1), '--supervise'].map((a) => `"${a}"`).join(' '),
       )}</Arguments>
     </Exec>
   </Actions>
