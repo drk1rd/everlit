@@ -6,9 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { hostConfigSchema, loadYamlFile, parseEnvFile } from '@everlit/core';
 import { serverInstall, serverPlan, serverPublic, setPublicEnabled } from './commands/server.js';
 import type { Io } from './io.js';
+import { fileURLToPath } from 'node:url';
 
 // Any existing file stands in for the host bundle in tests.
-const __filename_host = new URL(import.meta.url).pathname;
+const __filename_host = fileURLToPath(import.meta.url);
 
 function io(env: Record<string, string>): { io: Io; output: () => string } {
   const stdout = new PassThrough();

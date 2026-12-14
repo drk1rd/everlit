@@ -2,8 +2,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
 
-const out = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'public');
+const out = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
 function crc32(buf) {
   let c,

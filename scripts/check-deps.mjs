@@ -3,8 +3,9 @@
 import fs from 'node:fs';
 import { builtinModules } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = path.dirname(path.dirname(new URL(import.meta.url).pathname));
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 let failed = false;
 for (const app of ['host', 'cli', 'hands']) {
   const dir = path.join(root, 'apps', app);

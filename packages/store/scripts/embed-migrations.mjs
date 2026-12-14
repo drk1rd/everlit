@@ -2,8 +2,9 @@
 // needs no migrations folder on disk at runtime.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = path.dirname(new URL(import.meta.url).pathname);
+const root = path.dirname(fileURLToPath(import.meta.url));
 const dir = path.join(root, '..', 'drizzle');
 const journal = JSON.parse(fs.readFileSync(path.join(dir, 'meta', '_journal.json'), 'utf8'));
 const migrations = journal.entries.map((e) => ({
