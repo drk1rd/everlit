@@ -208,31 +208,46 @@ test('shows a push notification from the service worker', async () => {
   const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
   expect(scope).toBe('http://localhost:7450/');
   const cdp = await context.newCDPSession(page);
-  await cdp.send('ServiceWorker.enable');
-  const registrationId = await new Promise<string>((resolve) => {
+  // Wait for the registration and for its worker to be activated: a push delivered to a worker
+  // that is still installing is dropped, which made this test flaky on slower machines.
+  let registrationId = '';
+  let activated = false;
+  const ready = new Promise<void>((resolve) => {
+    const check = () => registrationId && activated && resolve();
     cdp.on('ServiceWorker.workerRegistrationUpdated', (e) => {
       const r = e.registrations.find((x) => x.scopeURL === scope && !x.isDeleted);
-      if (r) resolve(r.registrationId);
+      if (r) registrationId = r.registrationId;
+      check();
+    });
+    cdp.on('ServiceWorker.workerVersionUpdated', (e) => {
+      if (e.versions.some((v) => v.status === 'activated')) activated = true;
+      check();
     });
   });
-  await cdp.send('ServiceWorker.deliverPushMessage', {
-    origin: 'http://localhost:7450',
-    registrationId,
-    data: JSON.stringify({
-      title: 'brave-otter wants to run Bash',
-      body: 'pnpm build',
-      url: '/approvals',
-      kind: 'approval',
-      tag: 's1',
-    }),
-  });
-  await expect
-    .poll(async () =>
-      page.evaluate(async () =>
-        (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => n.title),
-      ),
-    )
-    .toContain('brave-otter wants to run Bash');
+  await cdp.send('ServiceWorker.enable');
+  await ready;
+  const titles = () =>
+    page.evaluate(async () =>
+      (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => n.title),
+    );
+  const push = () =>
+    cdp.send('ServiceWorker.deliverPushMessage', {
+      origin: 'http://localhost:7450',
+      registrationId,
+      data: JSON.stringify({
+        title: 'brave-otter wants to run Bash',
+        body: 'pnpm build',
+        url: '/approvals',
+        kind: 'approval',
+        tag: 's1',
+      }),
+    });
+  // Deliver, and deliver again if the worker was not running yet (same tag, so one notification).
+  for (let i = 0; i < 10 && !(await titles()).includes('brave-otter wants to run Bash'); i++) {
+    await push();
+    await page.waitForTimeout(500);
+  }
+  expect(await titles()).toContain('brave-otter wants to run Bash');
 });
 
 test('adds a passkey and signs in with it', async () => {
