@@ -9,5 +9,15 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=300
 
+/cli.sh
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
 /assets/*
   Cache-Control: public, max-age=604800
+
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8

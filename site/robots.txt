@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://everlit.drk1rd.com/sitemap.xml

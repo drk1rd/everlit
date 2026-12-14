@@ -74,6 +74,7 @@ img {
 }
 
 .mark {
+  padding: 10px 0;
   font: 600 13px var(--mono);
   letter-spacing: 0.32em;
   text-decoration: none;
@@ -86,6 +87,7 @@ img {
 }
 
 .bar nav a {
+  padding: 10px 0;
   color: var(--muted);
   text-decoration: none;
 }
@@ -361,6 +363,53 @@ time {
   min-width: 0;
 }
 
+/* Questions */
+.faq details {
+  border-bottom: 1px solid var(--rule);
+}
+
+.faq summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 26px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary h3 {
+  margin: 0;
+  font-weight: 500;
+}
+
+.faq summary::after {
+  content: '+';
+  flex: none;
+  color: var(--muted);
+  font: 18px var(--mono);
+}
+
+.faq details[open] summary::after {
+  content: '−';
+}
+
+.faq summary:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 4px;
+}
+
+.faq details p {
+  max-width: 40em;
+  margin: -8px 0 28px;
+  color: var(--muted);
+}
+
 /* Footer */
 .foot {
   margin-top: 140px;
@@ -385,6 +434,7 @@ time {
 }
 
 .small a {
+  padding: 6px 0;
   color: var(--muted);
 }
 
