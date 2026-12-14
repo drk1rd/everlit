@@ -172,7 +172,7 @@ describe.skipIf(!enabled)('hands daemon as a real login service', () => {
               [
                 '-NoProfile',
                 '-Command',
-                "(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -like '*hands run*' } | Select-Object -First 1).ProcessId",
+                "(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -like '*main.js*hands*run*' } | Select-Object -First 1).ProcessId",
               ],
               { check: false },
             )
