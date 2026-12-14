@@ -1,0 +1,22 @@
+{
+  "name": "@everlit/adapter-acp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Generic adapter for any agent that speaks the Agent Client Protocol (ACP)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --clean --silent",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@everlit/agent": "workspace:*",
+    "@everlit/core": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}
