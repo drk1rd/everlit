@@ -328,6 +328,8 @@ describe('Telegram bot', () => {
     const report = await until(() => toOwner().find((m) => m.text.startsWith('Everlit report, ')));
     expect(report.text).toContain('finished');
     expect(report.text).not.toContain('](');
-    expect(host.ctx.store.reports.latest()?.sent_at).toBeTruthy();
+    // The report is marked sent after every sender returns, which can be just after the
+    // message reaches Telegram, so wait for it rather than assume it is instant.
+    await until(() => host.ctx.store.reports.latest()?.sent_at);
   });
 });
