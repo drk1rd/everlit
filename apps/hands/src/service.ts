@@ -38,16 +38,18 @@ export function servicePlan(opts: {
 }): ServicePlan {
   const home = opts.home ?? os.homedir();
   const platform = opts.platform ?? process.platform;
-  const logDir = path.join(home, '.everlit');
+  // Paths in the plan are for the target platform, wherever the plan is computed.
+  const p = platform === 'win32' ? path.win32 : path.posix;
+  const logDir = p.join(home, '.everlit');
   const args = [opts.node, opts.entry, 'hands', 'run'];
   const sep = platform === 'win32' ? ';' : ':';
   const pathParts = [
-    path.dirname(opts.node),
+    p.dirname(opts.node),
     ...(opts.path ?? process.env.PATH ?? '').split(sep),
   ].filter(Boolean);
   const envPath = [...new Set(pathParts)].join(sep);
   if (platform === 'darwin') {
-    const plist = path.join(home, 'Library', 'LaunchAgents', `${SERVICE_LABEL}.plist`);
+    const plist = p.join(home, 'Library', 'LaunchAgents', `${SERVICE_LABEL}.plist`);
     const uid = opts.uid ?? process.getuid?.() ?? 501;
     return {
       platform,
@@ -69,8 +71,8 @@ ${args.map((a) => `    <string>${xml(a)}</string>`).join('\n')}
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
   <key>ProcessType</key><string>Background</string>
-  <key>StandardOutPath</key><string>${xml(path.join(logDir, 'hands.out.log'))}</string>
-  <key>StandardErrorPath</key><string>${xml(path.join(logDir, 'hands.out.log'))}</string>
+  <key>StandardOutPath</key><string>${xml(p.join(logDir, 'hands.out.log'))}</string>
+  <key>StandardErrorPath</key><string>${xml(p.join(logDir, 'hands.out.log'))}</string>
 </dict>
 </plist>
 `,
@@ -82,7 +84,7 @@ ${args.map((a) => `    <string>${xml(a)}</string>`).join('\n')}
     };
   }
   if (platform === 'linux') {
-    const unit = path.join(home, '.config', 'systemd', 'user', 'everlit-hands.service');
+    const unit = p.join(home, '.config', 'systemd', 'user', 'everlit-hands.service');
     const quote = (a: string) => (/[\s"']/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a);
     return {
       platform,
@@ -112,7 +114,7 @@ WantedBy=default.target
     // A task definition rather than `schtasks /SC ONLOGON`: tasks made that way are stopped
     // after 72 hours and never restarted. This one has no time limit, restarts after a failure,
     // keeps running on battery, and runs as the signed-in user without admin rights.
-    const xml = path.join(logDir, 'everlit-hands-task.xml');
+    const xml = p.join(logDir, 'everlit-hands-task.xml');
     const esc = (t: string) =>
       t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const user = opts.user ?? windowsUser();

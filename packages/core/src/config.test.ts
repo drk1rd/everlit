@@ -163,7 +163,8 @@ describe('repo and laptop files', () => {
   });
 
   it('expands ~', () => {
-    expect(expandHome('~/code', '/home/a')).toBe('/home/a/code');
+    // The platform's own separator: /home/a/code here, \\home\\a\\code on Windows.
+    expect(expandHome('~/code', '/home/a')).toBe(path.join('/home/a', 'code'));
     expect(expandHome('/abs', '/home/a')).toBe('/abs');
   });
 });
