@@ -1,0 +1,22 @@
+{
+  "name": "@everlit/env",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Project environment detection, setup, services, secrets, ports",
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --clean --silent",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@everlit/core": "workspace:*",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  }
+}

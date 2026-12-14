@@ -1,0 +1,23 @@
+{
+  "name": "@everlit/github",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GitHub App manifest flow, tokens, repos, PRs, polling",
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --clean --silent",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@everlit/core": "workspace:*",
+    "@octokit/auth-app": "^8.3.1",
+    "@octokit/rest": "^22.0.1",
+    "zod": "^4.6.7"
+  }
+}
