@@ -16,4 +16,4 @@ Status: accepted · 2026-12-14
 - Upgrading is `npm i -g everlit@<version> && sudo everlit server install` (or re-running install.sh); config and keys survive.
 - One package means the laptop also downloads the dashboard and host code (about 300 KB packed), which is small enough not to split.
 - Sessions run as the unprivileged `everlit` user on the host; per-session containers stay planned for v0.2.
-- The install domain in `install.sh` and the README (`everlit.dev`) is a placeholder until the owner picks one.
+- The installer is served from the project site: `curl -fsSL https://everlit.drk1rd.com/install.sh | sudo sh`. The site's build copies `scripts/install.sh`, so there is one source of truth.

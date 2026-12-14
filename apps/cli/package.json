@@ -2,6 +2,16 @@
   "name": "everlit",
   "version": "0.1.0",
   "description": "Run your coding agents on a server you own: start at your laptop, close the lid, carry on from any device.",
+  "homepage": "https://everlit.drk1rd.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/drk1rd/everlit.git",
+    "directory": "apps/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/drk1rd/everlit/issues"
+  },
+  "author": "drk1rd",
   "type": "module",
   "bin": {
     "everlit": "./dist/main.js",

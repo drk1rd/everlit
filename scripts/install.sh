@@ -1,7 +1,7 @@
 #!/bin/sh
 # Everlit server installer for Ubuntu 24.04 (also works on recent Debian and Ubuntu releases).
 #
-#   curl -fsSL https://everlit.dev/install.sh | sudo sh
+#   curl -fsSL https://everlit.drk1rd.com/install.sh | sudo sh
 #
 # Installs what is missing (Node.js 22, git, Docker, mise, Tailscale), installs the everlit
 # package, and runs `everlit server install`: an `everlit` user, /etc/everlit, a systemd service,
@@ -25,7 +25,7 @@ if [ "$(id -u)" -ne 0 ]; then
     say "Re-running with sudo"
     exec sudo -E sh "$0" "$@"
   fi
-  die "Run this as root: curl -fsSL https://everlit.dev/install.sh | sudo sh"
+  die "Run this as root: curl -fsSL https://everlit.drk1rd.com/install.sh | sudo sh"
 fi
 
 # shellcheck source=/dev/null

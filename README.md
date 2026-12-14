@@ -2,6 +2,8 @@
 
 **Your coding agents, on a server you own.** Start a session at your laptop, close the lid, and it keeps going. Pick it up from the web dashboard, your phone, or the laptop again. When the agent needs something only your laptop has, it can use your laptop's tools whenever the laptop is awake.
 
+[everlit.drk1rd.com](https://everlit.drk1rd.com) · [Spec](docs/SPEC.md) · [Changelog](CHANGELOG.md)
+
 - **Interactive and unattended in one place.** Plan with the agent in your terminal, then let it build overnight. Every session ends as a branch and a draft pull request.
 - **A host you own.** One small service on your own server, reached only over your Tailscale network. No public ports, no hosted middleman.
 - **Any device is a window.** The terminal, a phone-friendly dashboard with push notifications, and optional Telegram all show the same live session.
@@ -33,7 +35,7 @@ You need: a Linux server you control (Ubuntu 24.04 recommended, 2 GB RAM or more
 **1. Install the host** on the server:
 
 ```bash
-curl -fsSL https://everlit.dev/install.sh | sudo sh
+curl -fsSL https://everlit.drk1rd.com/install.sh | sudo sh
 ```
 
 It installs Node.js 22, git, Docker, mise and Tailscale (whatever is missing), joins your tailnet with Tailscale SSH (open the link it prints), installs Everlit, asks for your Anthropic API key, and starts the `everlit` service. It ends by printing your dashboard address: `https://<server>.<tailnet>.ts.net`.
