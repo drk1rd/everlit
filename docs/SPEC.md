@@ -212,6 +212,8 @@ ports: 3                                # ports each session may claim for dev s
 
 Running each session in its own container built from `devcontainer.json` is planned for v0.2. It adds isolation and exact reproducibility. In v1 sessions run as the unprivileged `everlit` user on the host, which should be a server used only for Everlit.
 
+> **Update 2026-12-14 (v0.2):** built. A repo with a `devcontainer.json`, or an `env.yaml` `container:` image, runs each session in its own container: the agent, its tool commands and setup run inside it; the worktree, the repo's git data and the caches are mounted at the same paths. See [ADR 0012](adr/0012-session-containers.md).
+
 ## Sessions and the queue
 
 A session is one agent conversation on one branch. It is the same thing whether you started it in the terminal, on the dashboard, from Telegram or from a GitHub issue, and whether or not anyone is watching.
@@ -526,10 +528,10 @@ These rules go into CLAUDE.md at the repo root.
 | Question | Current answer | Decide by |
 |---|---|---|
 | Name | "Everlit". No coding-agent project by that name turned up; check the npm package `everlit`, the GitHub org and a domain before launch. The install URL `everlit.dev` in this spec is a placeholder. | M0 |
-| Phone access without Tailscale | v1 needs the Tailscale app on the phone for the dashboard; Telegram covers alerts without it. A public option (Tailscale Funnel with sign-in) is a later decision. | After v0.1.0 |
+| Phone access without Tailscale | v1 needs the Tailscale app on the phone for the dashboard; Telegram covers alerts without it. A public option (Tailscale Funnel with sign-in) is a later decision. **Decided 2026-12-14 (v0.2):** an opt-in public surface through Funnel, restricted to a signed-in browser ([ADR 0013](adr/0013-public-dashboard.md)). | After v0.1.0 |
 | Mirror versus your own clone | The mirror is a separate folder per session; your clone is never written to except by `everlit pull`. | M10 |
 | A parked session's worktree | Kept until the PR is merged or the session is cancelled. | M2 |
-| Second agent | Codex, through the same AgentAdapter. | After v0.1.0 |
+| Second agent | Codex, through the same AgentAdapter. **Done 2026-12-14 (v0.2):** Codex, Gemini CLI, OpenCode and Copilot CLI as presets of the ACP adapter ([ADR 0014](adr/0014-agent-presets.md)). | After v0.1.0 |
 | Open session format | Drafted in `docs/session-format.md` once two adapters exist, so real use shapes it. | v0.2 |
 | License | MIT for the whole repo. | M0 |
 | Shared or per-session databases | Services are shared per repo in v1; tests that write data should use their own schema or database name. Per-session databases are a later option. | M3 |

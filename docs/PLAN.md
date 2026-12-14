@@ -299,3 +299,9 @@ P6–P11 only depend on P5 (and P9 for P10), so they can be built in any order a
 - A phone on the tailnet for push and Preview checks (P7).
 - A Linux server with Tailscale for mirror and install checks (P10, P12).
 - Every commit, push, tag and publish.
+
+---
+
+## v0.2 (2026-12-14)
+
+**Status: built.** Session containers from devcontainer.json (ADR 0012), the public dashboard through Tailscale Funnel (ADR 0013), agent presets for Codex, Gemini CLI, OpenCode and Copilot CLI with keys from everlit.env (ADR 0014), the Windows laptop daemon as a task definition with no time limit and restart on failure, tested on Windows in CI, a recorded demo (`pnpm demo`), and CI hygiene (current Actions, Dependabot, CodeQL). Verified here: container tests against real Docker (same-path mounts, uid, environment, Alpine refusal, setup inside from a devcontainer.json, removal), the public surface over real HTTP and WebSockets, presets and key export, the Windows task definition. Verified in CI only: the real Claude Code binary inside a container (Linux), and the Windows logon task.
