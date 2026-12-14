@@ -1,0 +1,36 @@
+{
+  "name": "@everlit/hands",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Laptop hands daemon: runs allowlisted tools for the agent",
+  "type": "module",
+  "bin": {
+    "everlit-hands": "./dist/main.js"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit -p .",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@everlit/core": "workspace:*",
+    "@everlit/protocol": "workspace:*",
+    "ulid": "^3.0.2",
+    "ws": "^8.23.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@everlit/agent": "workspace:*",
+    "@everlit/env": "workspace:*",
+    "@everlit/host": "workspace:*",
+    "@everlit/store": "workspace:*",
+    "@types/ws": "^8.18.2"
+  },
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "default": "./dist/main.js"
+    }
+  }
+}
