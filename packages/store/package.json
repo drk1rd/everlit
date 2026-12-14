@@ -1,0 +1,27 @@
+{
+  "name": "@everlit/store",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SQLite schema, migrations and repositories",
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --clean --silent",
+    "typecheck": "tsc --noEmit -p .",
+    "db:generate": "drizzle-kit generate && node scripts/embed-migrations.mjs && prettier --write src/migrations.generated.ts"
+  },
+  "dependencies": {
+    "@everlit/core": "workspace:*",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-orm": "^0.45.4"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "drizzle-kit": "^0.31.11"
+  }
+}
