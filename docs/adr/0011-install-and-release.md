@@ -1,0 +1,19 @@
+# 0011 — Install and release
+
+Status: accepted · 2026-12-14
+
+## Decision
+
+- **One npm package, `everlit`.** It holds the CLI (`everlit`), the host (`everlit-host`), the hands MCP shim and the built dashboard, bundled by tsup. Workspace packages are bundled in; npm dependencies stay external and are listed in the package (`scripts/check-deps.mjs` enforces it), so native modules such as better-sqlite3 build on the target machine. Laptops and servers install the same package; `npm i -g everlit` is the only distribution channel in v1.
+- **The host listens on loopback; Tailscale Serve publishes it.** `everlit server install` writes `listen: localhost`, and `tailscale serve --bg --https=443 http://127.0.0.1:<port>` gives the dashboard the tailnet name with a real certificate. This is stricter than binding the Tailscale address directly (nothing on the tailnet can reach the raw port) and gives HTTPS, which passkeys, Secure cookies and web push need. Previews still bind the Tailscale address (`preview.bind: tailscale`), because each runs on its own port.
+- **`everlit server install`** (root) creates the system user `everlit` (home `/var/lib/everlit`, added to the `docker` group), `/etc/everlit/config.yaml` (kept if present, but validated), `/etc/everlit/everlit.env` at mode 600 with a generated `EVERLIT_SECRET_KEY` (kept on re-install, since it decrypts stored secrets), and a hardened systemd unit (`NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=full`, `Restart=always`). The API key comes from the environment or a hidden prompt, never a command-line argument. Steps that need Tailscale are optional, so a server without it still installs. `--dry-run` prints the plan.
+- **`scripts/install.sh`** is POSIX sh and idempotent. It installs only what is missing (Node 22 from NodeSource, git, Docker from get.docker.com, mise for the `everlit` user, Tailscale with `--ssh`), then the package, then `everlit server install`. It re-execs with sudo when run from a file and needs `| sudo sh` when piped. `EVERLIT_PACKAGE`, `EVERLIT_SKIP_*`, `EVERLIT_PUBLIC_URL` and `EVERLIT_NO_SERVICE` exist for tests and unusual servers. It passes shellcheck (`pnpm lint:sh`, also in CI).
+- **Pairing codes carry the host.** The dashboard shows `everlit login CODE@host` (HTTPS implied, other schemes kept), so the spec's one-line login needs no `--host`. The code part is still the hashed, one-time, short-lived secret; the host part is not secret.
+- **The release check is a real server.** `pnpm e2e:server` installs the packed tarball with `install.sh` on a systemd Ubuntu 24.04 container, then drives it as an owner and a laptop would (setup, import, pairing, a session with carry-in, approvals, a laptop command, diff, memory, pull, report, restart). Its agent is a self-contained plugin module, so it needs no model or key. CI runs it.
+
+## Consequences
+
+- Upgrading is `npm i -g everlit@<version> && sudo everlit server install` (or re-running install.sh); config and keys survive.
+- One package means the laptop also downloads the dashboard and host code (about 300 KB packed), which is small enough not to split.
+- Sessions run as the unprivileged `everlit` user on the host; per-session containers stay planned for v0.2.
+- The install domain in `install.sh` and the README (`everlit.dev`) is a placeholder until the owner picks one.
