@@ -12,7 +12,13 @@ for (const app of ['host', 'cli', 'hands']) {
   const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
   const deps = new Set(Object.keys(pkg.dependencies ?? {}));
   const dist = path.join(dir, 'dist');
-  if (!fs.existsSync(dist)) continue;
+  // Runs right after the build: a missing bundle means the build did not happen (as when a
+  // shell mangled pnpm's --filter), which must fail rather than pass with nothing checked.
+  if (!fs.existsSync(dist)) {
+    console.error(`apps/${app} has no dist/: it was not built`);
+    failed = true;
+    continue;
+  }
   const imported = new Set();
   for (const f of fs.readdirSync(dist).filter((f) => f.endsWith('.js'))) {
     const src = fs.readFileSync(path.join(dist, f), 'utf8');
