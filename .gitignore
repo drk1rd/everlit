@@ -13,3 +13,4 @@ apps/web/playwright-report/
 apps/cli/README.md
 apps/cli/LICENSE
 apps/cli/*.tgz
+site/dist/
