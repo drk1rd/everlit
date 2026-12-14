@@ -19,7 +19,7 @@ import { buildHost, silentLogger, type Host } from '@everlit/host';
 
 const enabled =
   process.env.EVERLIT_SERVICE_E2E === '1' &&
-  (process.platform === 'darwin' || process.platform === 'linux');
+  ['darwin', 'linux', 'win32'].includes(process.platform);
 const everlitDir = path.join(os.homedir(), '.everlit');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const cliEntry = path.resolve(here, '../../cli/dist/main.js');
@@ -59,7 +59,7 @@ describe.skipIf(!enabled)('hands daemon as a real login service', () => {
     fs.mkdirSync(everlitDir);
     fs.writeFileSync(
       path.join(everlitDir, 'hands.yaml'),
-      `folders: ["${project}"]\ncommands:\n  - match: "npm test"\nread_files: false\ntimeout_seconds: 120\n`,
+      `folders: [${JSON.stringify(project)}]\ncommands:\n  - match: "npm test"\nread_files: false\ntimeout_seconds: 120\n`,
     );
 
     const origin = path.join(tmp, 'origin');
@@ -162,14 +162,30 @@ describe.skipIf(!enabled)('hands daemon as a real login service', () => {
     };
     expect(await run()).toMatchObject({ ok: true, summary: 'exit 0' });
 
-    // The service manager restarts the daemon if it dies (KeepAlive / Restart=always).
-    const pid = (await exec('pgrep', ['-f', `${cliEntry} hands run`], { check: false })).stdout
-      .trim()
-      .split('\n')[0];
+    // The service manager restarts the daemon if it dies: KeepAlive (launchd), Restart=always
+    // (systemd), or the task's restart-on-failure (Windows, which waits a minute).
+    const pid =
+      process.platform === 'win32'
+        ? (
+            await exec(
+              'powershell',
+              [
+                '-NoProfile',
+                '-Command',
+                "(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'node.exe' -and $_.CommandLine -like '*hands run*' } | Select-Object -First 1).ProcessId",
+              ],
+              { check: false },
+            )
+          ).stdout.trim()
+        : (await exec('pgrep', ['-f', `${cliEntry} hands run`], { check: false })).stdout
+            .trim()
+            .split('\n')[0];
     expect(pid).toMatch(/^\d+$/);
-    process.kill(Number(pid), 'SIGKILL');
+    if (process.platform === 'win32')
+      await exec('taskkill', ['/F', '/PID', pid!], { check: false });
+    else process.kill(Number(pid), 'SIGKILL');
     await until(() => !host.ctx.hands?.isOnline(deviceId), 60_000);
-    await until(() => host.ctx.hands?.isOnline(deviceId), 60_000);
+    await until(() => host.ctx.hands?.isOnline(deviceId), 150_000);
     expect(await run()).toMatchObject({ ok: true, summary: 'exit 0' });
-  }, 180_000);
+  }, 360_000);
 });

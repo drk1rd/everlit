@@ -20,11 +20,14 @@ export interface HandsSocket {
  * Wire format, one JSON object per line:
  *   → {"token","id","tool","args"}   ← {"id","result": HandsResult}
  */
-export async function serveHandsSocket(toolset: HandsToolset): Promise<HandsSocket> {
+export async function serveHandsSocket(toolset: HandsToolset, dir?: string): Promise<HandsSocket> {
   const token = crypto.randomBytes(24).toString('base64url');
   const name = `everlit-hands-${crypto.randomBytes(6).toString('hex')}`;
+  // `dir` puts the socket where a session's container can see it (a mounted directory).
   const socketPath =
-    process.platform === 'win32' ? `\\\\.\\pipe\\${name}` : path.join(os.tmpdir(), `${name}.sock`);
+    process.platform === 'win32'
+      ? `\\\\.\\pipe\\${name}`
+      : path.join(dir ?? os.tmpdir(), `${name}.sock`);
 
   const server = net.createServer((conn) => {
     let buf = '';

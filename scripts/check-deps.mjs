@@ -1,6 +1,7 @@
 // Every npm package an app's bundle imports (directly or through bundled @everlit/* packages)
 // must be a dependency of that app, or the published app cannot start. Run after build.
 import fs from 'node:fs';
+import { builtinModules } from 'node:module';
 import path from 'node:path';
 
 const root = path.dirname(path.dirname(new URL(import.meta.url).pathname));
@@ -23,26 +24,8 @@ for (const app of ['host', 'cli', 'hands']) {
       imported.add(name);
     }
   }
-  const builtin = new Set([
-    'fs',
-    'path',
-    'os',
-    'crypto',
-    'url',
-    'http',
-    'https',
-    'net',
-    'stream',
-    'events',
-    'child_process',
-    'util',
-    'zlib',
-    'readline',
-    'tty',
-    'buffer',
-    'assert',
-    'worker_threads',
-  ]);
+  // Node's own modules, which bundles may import without the node: prefix.
+  const builtin = new Set(builtinModules);
   const missing = [...imported].filter(
     (n) => !deps.has(n) && !builtin.has(n) && !n.startsWith('@everlit/'),
   );

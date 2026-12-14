@@ -15,7 +15,7 @@ import {
 import { sessionCommand } from './commands/session.js';
 import { handsInstall, handsRun, handsStatus, handsUninstall } from './commands/hands.js';
 import { openCommand, pullCommand } from './commands/mirror.js';
-import { serverDoctor, serverInstall } from './commands/server.js';
+import { serverDoctor, serverInstall, serverPublic } from './commands/server.js';
 import { CliError, err, type Io } from './io.js';
 
 function program(io: Io): Command {
@@ -143,6 +143,14 @@ function program(io: Io): Command {
     .action((o: { dryRun?: boolean; service?: boolean; publicUrl?: string; port?: number }) =>
       serverInstall(io, o),
     );
+  server
+    .command('public <action>')
+    .description('the dashboard on the public internet through Tailscale Funnel: on, off or status')
+    .action((action: string) => {
+      if (!['on', 'off', 'status'].includes(action))
+        throw new CliError('Use: everlit server public on, off or status');
+      return serverPublic(io, action as 'on' | 'off' | 'status');
+    });
   p.command('doctor')
     .description('check Tailscale, the host, pairing and tools')
     .option('--server', 'check this machine as the Everlit host')

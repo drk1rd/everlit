@@ -53,6 +53,85 @@ export const agentDefinitionSchema = z.discriminatedUnion('type', [
 ]);
 export type AgentDefinition = z.infer<typeof agentDefinitionSchema>;
 
+/**
+ * Agents with a known Agent Client Protocol launch command (v0.2). `- { preset: codex }` in
+ * config.yaml expands to the full acp definition. Keys go in /etc/everlit/everlit.env.
+ * Sources: agentclientprotocol.com's agent list and each project's documentation.
+ */
+export const agentPresets = {
+  codex: {
+    display_name: 'Codex',
+    // The maintained adapter (Zed's @zed-industries/codex-acp was archived in July 2026).
+    command: 'npx',
+    args: ['-y', '@agentclientprotocol/codex-acp'],
+    // A headless server cannot do the ChatGPT browser login: use CODEX_API_KEY or OPENAI_API_KEY.
+    env: { NO_BROWSER: '1' },
+    startup_timeout_seconds: 180,
+    keys: ['CODEX_API_KEY', 'OPENAI_API_KEY'],
+    install: 'nothing: npx fetches @agentclientprotocol/codex-acp on first use',
+  },
+  gemini: {
+    display_name: 'Gemini CLI',
+    command: 'gemini',
+    args: ['--acp'],
+    env: {},
+    startup_timeout_seconds: 60,
+    keys: ['GEMINI_API_KEY'],
+    install: 'npm i -g @google/gemini-cli',
+  },
+  opencode: {
+    display_name: 'OpenCode',
+    command: 'opencode',
+    args: ['acp'],
+    env: {},
+    startup_timeout_seconds: 60,
+    keys: [],
+    install: 'see opencode.ai',
+  },
+  copilot: {
+    display_name: 'GitHub Copilot CLI',
+    command: 'copilot',
+    args: ['--acp', '--stdio'],
+    env: {},
+    startup_timeout_seconds: 60,
+    keys: [],
+    install: 'npm i -g @github/copilot',
+  },
+} as const;
+export type AgentPreset = keyof typeof agentPresets;
+
+const presetEntrySchema = z
+  .object({
+    preset: z.enum(Object.keys(agentPresets) as [AgentPreset, ...AgentPreset[]]),
+    id: agentId.optional(),
+    display_name: z.string().min(1).optional(),
+    env: z.record(z.string(), z.string()).default({}),
+    modes: z
+      .object({ plan: z.string().min(1), build: z.string().min(1) })
+      .strict()
+      .optional(),
+    auth_method: z.string().min(1).optional(),
+    startup_timeout_seconds: z.number().int().positive().max(600).optional(),
+  })
+  .strict()
+  .transform((p): AgentDefinition => {
+    const base = agentPresets[p.preset];
+    return {
+      type: 'acp',
+      id: p.id ?? p.preset,
+      display_name: p.display_name ?? base.display_name,
+      command: base.command,
+      args: [...base.args],
+      env: { ...base.env, ...p.env },
+      ...(p.modes ? { modes: p.modes } : {}),
+      ...(p.auth_method ? { auth_method: p.auth_method } : {}),
+      startup_timeout_seconds: p.startup_timeout_seconds ?? base.startup_timeout_seconds,
+    };
+  });
+
+/** An entry under agents.available: a full definition, or `{ preset: … }`. */
+export const agentEntrySchema = z.union([presetEntrySchema, agentDefinitionSchema]);
+
 export const hostConfigSchema = z
   .object({
     data_dir: z.string().min(1).default('/var/lib/everlit'),
@@ -70,6 +149,21 @@ export const hostConfigSchema = z
         bind: z
           .union([z.enum(['auto', 'tailscale', 'loopback']), z.ipv4(), z.ipv6()])
           .default('auto'),
+      })
+      .strict()
+      .prefault({}),
+    /**
+     * v0.2: the dashboard on the public internet, for phones without Tailscale. Off by default.
+     * The host serves a restricted copy of the app on 127.0.0.1:<port> (the dashboard and the
+     * browser API behind sign-in; no device tokens, laptop daemon, pairing, setup or previews),
+     * and Tailscale Funnel publishes it at `url`. `everlit server public on|off` manages it.
+     */
+    public: z
+      .object({
+        enabled: z.boolean().default(false),
+        port: z.number().int().min(1).max(65535).default(7421),
+        /** The public address; default: public_url's host on port 8443 (Funnel's other port). */
+        url: z.url().optional(),
       })
       .strict()
       .prefault({}),
@@ -97,7 +191,7 @@ export const hostConfigSchema = z
       .object({
         /** The agent new sessions use unless they pick one. */
         default: agentId.default('claude'),
-        available: z.array(agentDefinitionSchema).default([]),
+        available: z.array(agentEntrySchema).default([]),
       })
       .strict()
       .prefault({})
@@ -223,6 +317,11 @@ export const envYamlSchema = z
       .default([]),
     check: z.string().optional(),
     ports: z.number().int().min(0).max(50).default(3),
+    /**
+     * Where sessions run: 'auto' (the default) uses the repo's devcontainer.json when it has one
+     * and the host otherwise; 'off' always uses the host; anything else is an image to run in.
+     */
+    container: z.union([z.literal('auto'), z.literal('off'), z.string().min(1)]).default('auto'),
   })
   .strict();
 export type EnvYaml = z.infer<typeof envYamlSchema>;

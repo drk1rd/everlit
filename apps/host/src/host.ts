@@ -8,6 +8,8 @@ import type { AgentAdapter, AgentRegistry } from '@everlit/agent';
 import { defaultRuntimeProvider, type RuntimeProvider } from '@everlit/env';
 import { Store } from '@everlit/store';
 import { buildAgentRegistry, claudeBuiltin, handsMcpLauncher } from './agents.js';
+import { SessionContainers } from './env/containers.js';
+import { claudeCodeRuntimeDirs } from '@everlit/adapter-claude';
 import { GITHUB, GithubService, type GithubEndpoints } from './github/service.js';
 import { publishSession } from './github/publish.js';
 import { GithubPoller } from './github/poller.js';
@@ -15,7 +17,7 @@ import { AuthService } from './auth/service.js';
 import { Bus } from './bus.js';
 import { DockerCompose, type ServiceRunner } from './env/docker.js';
 import { EnvironmentManager } from './env/manager.js';
-import { createApp } from './http/app.js';
+import { createApp, publicOrigin } from './http/app.js';
 import { HandsHub } from './hands/hub.js';
 import { ReportScheduler } from './report/report.js';
 import { TelegramBot } from './telegram/bot.js';
@@ -41,6 +43,8 @@ export interface BuildHostOptions {
   builtins?: AgentAdapter[];
   runtimes?: RuntimeProvider;
   services?: ServiceRunner;
+  /** v0.2 session containers; false turns isolation off (tests). Default: Docker. */
+  containers?: SessionContainers | false;
   hands?: HandsBridge;
   /** The built dashboard to serve at /. */
   webDir?: string;
@@ -69,7 +73,7 @@ export interface Host {
   hub: SocketHub;
   app: ReturnType<typeof createApp>;
   /** Start serving; resolves to the URL it listens on. */
-  start(opts?: { hostname?: string; port?: number }): Promise<string>;
+  start(opts?: { hostname?: string; port?: number; publicPort?: number }): Promise<string>;
   stop(): Promise<void>;
 }
 
@@ -113,6 +117,19 @@ export async function buildHost(o: BuildHostOptions): Promise<Host> {
     secretKey,
     runtimes: o.runtimes ?? (await defaultRuntimeProvider()),
     services: o.services ?? new DockerCompose(),
+    // v0.2: isolated sessions run in containers, with the host's Claude Code binary and the
+    // laptop-tools bridge mounted read-only and the agent's state read-write.
+    ...(o.containers === false
+      ? {}
+      : {
+          containers:
+            o.containers ??
+            new SessionContainers((line) => logger.info({ part: 'containers' }, line)),
+          containerMounts: {
+            readOnly: [...claudeCodeRuntimeDirs(), path.dirname(handsMcpLauncher().args[0]!)],
+            readWrite: [path.join(config.data_dir, 'claude')],
+          },
+        }),
   });
   const agents = await buildAgentRegistry({
     config,
@@ -136,6 +153,7 @@ export async function buildHost(o: BuildHostOptions): Promise<Host> {
       worktrees,
       logger,
       prepare: (s, r, wt) => env.prepareSession(s, r, wt),
+      ended: (s) => env.endSession(s.id),
       publish: (s, r) =>
         publishSession(
           { store, worktrees, github, logger, record: (id, b) => runnerRef.runner?.record(id, b) },
@@ -148,7 +166,12 @@ export async function buildHost(o: BuildHostOptions): Promise<Host> {
   runnerRef.runner = runner;
   const scheduler = new Scheduler(store, runner, bus, logger.child({ part: 'scheduler' }));
   const origin = new URL(config.public_url);
-  const auth = new AuthService(store, { origin: origin.origin, rpID: origin.hostname, secretKey });
+  const auth = new AuthService(store, {
+    origin: origin.origin,
+    rpID: origin.hostname,
+    secretKey,
+    ...(config.public.enabled ? { extraOrigins: [publicOrigin(config)] } : {}),
+  });
 
   // The hub needs the context, and the context closes the hub's sockets on revocation.
   const holder: { hub?: SocketHub } = {};
@@ -199,14 +222,19 @@ export async function buildHost(o: BuildHostOptions): Promise<Host> {
   holder.hub = hub;
   if (hands instanceof HandsHub) hub.setHandsHandler(hands.accept);
   const app = createApp(ctx);
+  // v0.2: the restricted copy for the public internet, when it is turned on.
+  const publicApp = config.public.enabled ? createApp(ctx, 'public') : undefined;
+  let publicServer: Server | undefined;
   const poller = new GithubPoller(ctx);
 
   if (o.webDir && fs.existsSync(path.join(o.webDir, 'index.html'))) {
     const root = path.relative(process.cwd(), o.webDir) || '.';
-    app.use('/*', serveStatic({ root }));
     const index = fs.readFileSync(path.join(o.webDir, 'index.html'), 'utf8');
-    // Client-side routes (/sessions/abc) get the app shell.
-    app.get('*', (c) => (c.req.path.startsWith('/v1/') ? c.notFound() : c.html(index)));
+    // Both surfaces serve the dashboard. Client-side routes (/sessions/abc) get the app shell.
+    for (const a of publicApp ? [app, publicApp] : [app]) {
+      a.use('/*', serveStatic({ root }));
+      a.get('*', (c) => (c.req.path.startsWith('/v1/') ? c.notFound() : c.html(index)));
+    }
   }
 
   let server: Server | undefined;
@@ -267,6 +295,21 @@ export async function buildHost(o: BuildHostOptions): Promise<Host> {
           );
         }) as Server;
         server.on('upgrade', (req, socket, head) => hub.handleUpgrade(req, socket, head));
+        if (publicApp) {
+          // Loopback only: Tailscale Funnel is what publishes it.
+          publicServer = serve({
+            fetch: publicApp.fetch,
+            hostname: '127.0.0.1',
+            port: opts.publicPort ?? config.public.port,
+          }) as Server;
+          publicServer.on('upgrade', (req, socket, head) =>
+            hub.handleUpgrade(req, socket, head, 'public'),
+          );
+          logger.info(
+            { url: publicOrigin(config), port: opts.publicPort ?? config.public.port },
+            'public dashboard on (through Tailscale Funnel)',
+          );
+        }
       });
     },
     async stop() {
@@ -277,6 +320,8 @@ export async function buildHost(o: BuildHostOptions): Promise<Host> {
       if (hands instanceof HandsHub) hands.close();
       ctx.preview?.close();
       hub.close();
+      await new Promise<void>((r) => (publicServer ? publicServer.close(() => r()) : r()));
+      publicServer?.closeAllConnections?.();
       await new Promise<void>((r) => (server ? server.close(() => r()) : r()));
       server?.closeAllConnections?.();
       await runner.shutdown();

@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { Redactor } from '@everlit/core';
 import {
+  parseJsonc,
+  resolveContainerSpec,
   assignPorts,
   baseToolEnv,
   detectEnvironment,
@@ -195,5 +197,60 @@ describe('SystemRuntimes', () => {
     await expect(rt.install({ bun: '1' }, () => {})).rejects.toThrow(
       /not installed on the host: bun/,
     );
+  });
+});
+
+describe('resolveContainerSpec (v0.2 session containers)', () => {
+  it('reads devcontainer.json with comments and trailing commas: an image', () => {
+    const dir = repo({
+      '.devcontainer/devcontainer.json':
+        '// dev box\n{\n  "image": "mcr.microsoft.com/devcontainers/typescript-node:22", /* pinned */\n  "containerEnv": { "A": "1" },\n  "remoteEnv": { "B": "2", "C": "${localEnv:HOME}" },\n}\n',
+    });
+    expect(resolveContainerSpec(dir, { container: 'auto' })).toEqual({
+      kind: 'image',
+      image: 'mcr.microsoft.com/devcontainers/typescript-node:22',
+      env: { A: '1', B: '2' },
+      source: '.devcontainer/devcontainer.json',
+    });
+  });
+
+  it('builds from a Dockerfile, relative to the devcontainer.json', () => {
+    const dir = repo({
+      '.devcontainer/devcontainer.json':
+        '{ "build": { "dockerfile": "Dockerfile", "context": "..", "args": { "V": "22" } } }',
+      '.devcontainer/Dockerfile': 'FROM node:22\n',
+    });
+    const spec = resolveContainerSpec(dir, { container: 'auto' });
+    expect(spec).toMatchObject({ kind: 'build', args: { V: '22' } });
+    expect(spec?.kind === 'build' && spec.dockerfile).toBe(
+      path.join(dir, '.devcontainer', 'Dockerfile'),
+    );
+    expect(spec?.kind === 'build' && spec.context).toBe(dir);
+  });
+
+  it('runs on the host with no devcontainer, with container: off, and uses an explicit image', () => {
+    const plain = repo({ 'package.json': '{}' });
+    expect(resolveContainerSpec(plain, { container: 'auto' })).toBeUndefined();
+    const boxed = repo({ '.devcontainer.json': '{ "image": "node:22" }' });
+    expect(resolveContainerSpec(boxed, { container: 'off' })).toBeUndefined();
+    expect(resolveContainerSpec(plain, { container: 'node:22-bookworm' })).toMatchObject({
+      kind: 'image',
+      image: 'node:22-bookworm',
+      source: 'env.yaml',
+    });
+  });
+
+  it('says why a devcontainer cannot be used', () => {
+    const compose = repo({
+      '.devcontainer.json': '{ "dockerComposeFile": "compose.yml", "service": "app" }',
+    });
+    expect(() => resolveContainerSpec(compose, { container: 'auto' })).toThrow(/Docker Compose/);
+  });
+
+  it('keeps comment markers that are inside strings', () => {
+    expect(parseJsonc('{ "url": "https://x/y", "glob": "/*.ts", }')).toEqual({
+      url: 'https://x/y',
+      glob: '/*.ts',
+    });
   });
 });

@@ -35,6 +35,8 @@ export interface AuthConfig {
   origin: string;
   /** Relying party id for passkeys: the origin's hostname. */
   rpID: string;
+  /** Other origins passkeys may be used from: v0.2's public address (same hostname). */
+  extraOrigins?: string[];
   rpName?: string;
   secretKey: Buffer;
 }
@@ -171,7 +173,7 @@ export class AuthService {
     const v = await verifyRegistrationResponse({
       response: response as never,
       expectedChallenge: data.challenge,
-      expectedOrigin: this.cfg.origin,
+      expectedOrigin: [this.cfg.origin, ...(this.cfg.extraOrigins ?? [])],
       expectedRPID: this.cfg.rpID,
     });
     if (!v.verified) throw new AuthError('the passkey could not be verified');
@@ -233,7 +235,7 @@ export class AuthService {
     const v = await verifyAuthenticationResponse({
       response: response as never,
       expectedChallenge: data.challenge,
-      expectedOrigin: this.cfg.origin,
+      expectedOrigin: [this.cfg.origin, ...(this.cfg.extraOrigins ?? [])],
       expectedRPID: this.cfg.rpID,
       credential: {
         id: cred.credential_id,

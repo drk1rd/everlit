@@ -11,6 +11,7 @@ import {
   Redactor,
   type AgentEvent,
   type PolicyDecision,
+  type Sandbox,
   type SessionEventBody,
   type SessionMode,
   type SessionState,
@@ -54,6 +55,10 @@ export interface PreparedSession {
   secrets?: Record<string, string>;
   /** Shown to the agent and on the session page (e.g. environment not ready). */
   warnings?: string[];
+  /** Set when the session runs in its own container: the agent is started through it. */
+  sandbox?: Sandbox;
+  /** A mounted directory for the laptop-tools socket, when the session is sandboxed. */
+  runDir?: string;
 }
 
 /** Extension points filled in by later phases (environment, Claude rules, GitHub). */
@@ -312,7 +317,7 @@ export class SessionRunner {
       const hands = this.handsFor(sessionId);
       let handsMcp: StdioMcpServer | undefined;
       if (this.deps.hands && this.deps.handsMcp && caps.hands === 'mcp') {
-        live.handsSocket = await serveHandsSocket(hands);
+        live.handsSocket = await serveHandsSocket(hands, prepared.runDir);
         handsMcp = {
           name: 'hands',
           command: this.deps.handsMcp.command,
@@ -335,6 +340,7 @@ export class SessionRunner {
           maxTurns: Math.max(1, session.max_turns - session.turns),
           budgetUsd: Math.max(0, session.budget_usd - session.cost_usd),
           toolEnv: prepared.toolEnv,
+          ...(prepared.sandbox ? { sandbox: prepared.sandbox } : {}),
         },
         {
           requestPermission: (req) => this.requestPermission(sessionId, req),

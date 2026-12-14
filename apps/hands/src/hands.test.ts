@@ -106,8 +106,28 @@ describe('service install plans', () => {
       entry: 'C:\\everlit\\main.js',
       home: 'C:\\Users\\sam',
       platform: 'win32',
+      user: 'LAPTOP\\sam',
     });
-    expect(win.commands[0]).toContain('ONLOGON');
+    const [xmlPath, xml] = Object.entries(win.files)[0]!;
+    expect(xmlPath).toMatch(/everlit-hands-task\.xml$/);
+    // No 72-hour limit, restarted after a failure, not stopped on battery, sam's logon only.
+    expect(xml).toContain('<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>');
+    expect(xml).toContain('<RestartOnFailure>');
+    expect(xml).toContain('<StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>');
+    expect(xml).toContain('<UserId>LAPTOP\\sam</UserId>');
+    expect(xml).toContain('<Command>C:\\node.exe</Command>');
+    expect(xml).toContain(
+      '<Arguments>&quot;C:\\everlit\\main.js&quot; &quot;hands&quot; &quot;run&quot;</Arguments>',
+    );
+    expect(win.commands[0]).toEqual([
+      'schtasks',
+      '/Create',
+      '/F',
+      '/TN',
+      'EverlitHands',
+      '/XML',
+      xmlPath,
+    ]);
   });
 });
 
@@ -151,7 +171,7 @@ describe('hands end to end', () => {
     fs.mkdirSync(everlitDir, { recursive: true });
     fs.writeFileSync(
       path.join(everlitDir, 'hands.yaml'),
-      `folders: ["${project}"]\ncommands:\n  - match: "npm test"\nread_files: false\ntimeout_seconds: 120\n`,
+      `folders: [${JSON.stringify(project)}]\ncommands:\n  - match: "npm test"\nread_files: false\ntimeout_seconds: 120\n`,
     );
 
     // The host's copy of the repo.

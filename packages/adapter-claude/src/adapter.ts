@@ -1,4 +1,6 @@
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import {
   createSdkMcpServer,
@@ -10,9 +12,11 @@ import {
   type PermissionResult,
   type Query,
   type SDKUserMessage,
+  type SpawnedProcess,
+  type SpawnOptions,
 } from '@anthropic-ai/claude-agent-sdk';
 import { z } from 'zod';
-import { EVERLIT_VERSION, type AgentEvent, type SessionMode } from '@everlit/core';
+import { EVERLIT_VERSION, type AgentEvent, type Sandbox, type SessionMode } from '@everlit/core';
 import {
   AsyncQueue,
   formatHandsResult,
@@ -166,6 +170,11 @@ class ClaudeSession implements AgentSession {
       systemPrompt: { type: 'preset', preset: 'claude_code', append: repoInstructions(start.cwd) },
       env: this.processEnv(opts),
       ...(opts.executablePath ? { pathToClaudeCodeExecutable: opts.executablePath } : {}),
+      // An isolated session runs Claude Code itself inside the session's container, so every
+      // command it runs stays there too.
+      ...(start.sandbox
+        ? { spawnClaudeCodeProcess: (o: SpawnOptions) => spawnInSandbox(start.sandbox!, o) }
+        : {}),
       stderr: (data) =>
         log.debug({ sessionId: start.sessionId, stderr: data.slice(0, 2000) }, 'claude stderr'),
     };
@@ -307,4 +316,42 @@ export function repoInstructions(cwd: string): string {
     }
   }
   return parts.join('\n\n');
+}
+
+/** Start Claude Code inside a session's container. Paths are the host's real paths, mounted as is. */
+export function spawnInSandbox(sandbox: Sandbox, o: SpawnOptions): SpawnedProcess {
+  const real = (p: string) => (path.isAbsolute(p) && fs.existsSync(p) ? fs.realpathSync(p) : p);
+  // A JavaScript build of Claude Code runs on the container's own Node.
+  const command = o.command === process.execPath ? 'node' : real(o.command);
+  const w = sandbox.wrap(command, o.args.map(real), { cwd: o.cwd, env: o.env });
+  return spawn(w.command, w.args, {
+    env: w.env,
+    stdio: ['pipe', 'pipe', 'pipe'],
+    ...(o.signal ? { signal: o.signal } : {}),
+  });
+}
+
+/**
+ * The directory holding this machine's Claude Code binary (the SDK's platform package), so the
+ * host can mount it into session containers. Undefined when it cannot be found.
+ */
+export function claudeCodeRuntimeDirs(): string[] {
+  try {
+    const sdk = createRequire(import.meta.url).resolve('@anthropic-ai/claude-agent-sdk');
+    const req = createRequire(sdk);
+    const dirs = [path.dirname(fs.realpathSync(sdk))];
+    for (const name of [
+      `@anthropic-ai/claude-agent-sdk-${process.platform}-${process.arch}`,
+      `@anthropic-ai/claude-agent-sdk-${process.platform}-${process.arch}-musl`,
+    ]) {
+      try {
+        dirs.push(path.dirname(fs.realpathSync(req.resolve(`${name}/package.json`))));
+      } catch {
+        // Not installed for this platform.
+      }
+    }
+    return dirs;
+  } catch {
+    return [];
+  }
 }

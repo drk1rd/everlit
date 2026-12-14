@@ -8,6 +8,7 @@ import {
   parseYamlText,
   Redactor,
   type EnvYaml,
+  type Sandbox,
 } from '@everlit/core';
 import {
   assignPorts,
@@ -17,8 +18,10 @@ import {
   planCompose,
   renderCompose,
   renderEnvYaml,
+  resolveContainerSpec,
   resolveEnvBlock,
   runShell,
+  type ContainerSpec,
   type RuntimeProvider,
 } from '@everlit/env';
 import type { Repo, RepoEnvironment, Session, Store } from '@everlit/store';
@@ -26,6 +29,7 @@ import type { Logger } from '../logger.js';
 import type { PreparedSession } from '../runner/runner.js';
 import type { Worktrees } from '../runner/worktrees.js';
 import type { ServiceRunner } from './docker.js';
+import type { SessionContainers } from './containers.js';
 
 export interface EnvManagerDeps {
   store: Store;
@@ -38,6 +42,10 @@ export interface EnvManagerDeps {
   services: ServiceRunner;
   /** Timeout for setup and check commands. */
   commandTimeoutMs?: number;
+  /** v0.2: runs isolated sessions in containers. Without it every session runs on the host. */
+  containers?: SessionContainers;
+  /** Host paths every session container needs: runtimes (read-only), agent state (read-write). */
+  containerMounts?: { readOnly: string[]; readWrite: string[] };
 }
 
 export interface PrepareResult {
@@ -399,6 +407,8 @@ export class EnvironmentManager {
       };
     }
 
+    const isolated = await this.containerFor(session, repo, worktree, env, toolEnv, log, warnings);
+
     if (env.setup) {
       const r = await runShell(env.setup, {
         cwd: worktree,
@@ -407,6 +417,7 @@ export class EnvironmentManager {
         redactor,
         timeoutMs: this.deps.commandTimeoutMs ?? 30 * 60_000,
         label: 'setup',
+        ...(isolated ? { sandbox: isolated.sandbox } : {}),
       });
       if (r.code !== 0) {
         warnings.push(
@@ -414,6 +425,78 @@ export class EnvironmentManager {
         );
       }
     }
-    return { toolEnv, secrets, warnings };
+    return {
+      toolEnv,
+      secrets,
+      warnings,
+      ...(isolated ? { sandbox: isolated.sandbox, runDir: isolated.runDir } : {}),
+    };
+  }
+
+  /**
+   * v0.2: start the session's container when the repo asks for one (env.yaml `container`, or a
+   * devcontainer.json). Any problem falls back to running on the host, with a warning.
+   */
+  private async containerFor(
+    session: Session,
+    repo: Repo,
+    worktree: string,
+    env: EnvYaml,
+    toolEnv: Record<string, string>,
+    log: (line: string) => void,
+    warnings: string[],
+  ): Promise<{ sandbox: Sandbox; runDir: string } | undefined> {
+    let spec: ContainerSpec | undefined;
+    try {
+      spec = resolveContainerSpec(worktree, env);
+    } catch (err) {
+      warnings.push(`Running on the host: ${(err as Error).message}.`);
+      return undefined;
+    }
+    if (!spec) return undefined;
+    const containers = this.deps.containers;
+    if (!containers || !(await containers.available())) {
+      warnings.push(
+        `This repo asks for a container (${spec.source}), but Docker is not available; running on the host.`,
+      );
+      return undefined;
+    }
+    const sessionDir = this.deps.worktrees.sessionDir(session.id);
+    const runDir = path.join(sessionDir, 'run');
+    fs.mkdirSync(runDir, { recursive: true });
+    try {
+      const image = await containers.image(spec, repo.id, log);
+      const started = await containers.start(
+        session.id,
+        image,
+        {
+          readWrite: [
+            worktree,
+            this.deps.worktrees.clonePathFor(repo.id),
+            this.cacheDir(repo.id),
+            runDir,
+            ...(this.deps.containerMounts?.readWrite ?? []),
+          ],
+          readOnly: this.deps.containerMounts?.readOnly ?? [],
+        },
+        {
+          home: path.join(sessionDir, 'home'),
+          env: { ...spec.env, ...toolEnv },
+          workdir: worktree,
+        },
+      );
+      log(`Session runs in ${started.sandbox.describe}, from ${spec.source}.`);
+      return { sandbox: started.sandbox, runDir };
+    } catch (err) {
+      warnings.push(
+        `The container did not start (${(err as Error).message}); running on the host.`,
+      );
+      return undefined;
+    }
+  }
+
+  /** The session ended: remove its container, if it had one. */
+  async endSession(sessionId: string): Promise<void> {
+    await this.deps.containers?.remove(sessionId);
   }
 }

@@ -11,6 +11,7 @@ import {
   parseEnvFile,
   parseConfig,
 } from '@everlit/core';
+import { parseDocument } from 'yaml';
 import { CliError, colors, out, type Io } from '../io.js';
 import { ask } from '../lines.js';
 
@@ -363,4 +364,90 @@ export async function serverDoctor(io: Io): Promise<number> {
     else bad(`${what} is not available`);
   }
   return failures;
+}
+
+// ---------------------------------------------------------------------------
+// v0.2: the dashboard on the public internet, through Tailscale Funnel
+// ---------------------------------------------------------------------------
+
+/** Set `public.enabled` in config.yaml, keeping the owner's comments and other settings. */
+export function setPublicEnabled(configText: string, enabled: boolean): string {
+  const doc = parseDocument(configText);
+  doc.setIn(['public', 'enabled'], enabled);
+  return doc.toString();
+}
+
+/** `everlit server public on|off|status` (as root). */
+export async function serverPublic(io: Io, action: 'on' | 'off' | 'status'): Promise<void> {
+  const c = colors(io);
+  const root = io.env.EVERLIT_ROOT ?? '/';
+  const configFile = at(root, '/etc/everlit/config.yaml');
+  const cfg = loadYamlFile(hostConfigSchema, configFile);
+  const funnelPort = 8443;
+  const local = `http://127.0.0.1:${cfg.public.port}`;
+  const address = (() => {
+    if (cfg.public.url) return new URL(cfg.public.url).origin;
+    const u = new URL(cfg.public_url);
+    u.port = String(funnelPort);
+    return u.origin;
+  })();
+  const tailscale = (args: string[]) =>
+    exec('tailscale', args, { check: false, timeoutMs: 30_000 }).catch((e: Error) => ({
+      code: 127,
+      stdout: '',
+      stderr: e.message,
+    }));
+
+  if (action === 'status') {
+    out(io, `public dashboard: ${cfg.public.enabled ? c.bold('on') : 'off'} (${address})`);
+    const st = await tailscale(['funnel', 'status']);
+    if (st.code === 0) out(io, c.dim(st.stdout.trim() || 'Funnel: nothing published'));
+    return;
+  }
+  if (root === '/' && process.getuid?.() !== 0)
+    throw new CliError('Run this as root: sudo everlit server public ' + action);
+
+  if (action === 'on') {
+    // An unclaimed host on the internet could be claimed by anyone: the owner must exist first.
+    const status = await fetch(`http://127.0.0.1:${cfg.port}/v1/auth/status`)
+      .then((r) => r.json() as Promise<{ setup_required?: boolean }>)
+      .catch(() => undefined);
+    if (!status)
+      throw new CliError(
+        'The Everlit host is not answering; start it first (sudo systemctl start everlit).',
+      );
+    if (status.setup_required)
+      throw new CliError(
+        'Create the owner account on your tailnet first; then the dashboard can go public.',
+      );
+  }
+  fs.writeFileSync(
+    configFile,
+    setPublicEnabled(fs.readFileSync(configFile, 'utf8'), action === 'on'),
+  );
+  out(io, c.dim(`set public.enabled: ${action === 'on'} in ${configFile}`));
+  if (root !== '/') return;
+  const funnel =
+    action === 'on'
+      ? await tailscale(['funnel', '--bg', `--https=${funnelPort}`, local])
+      : await tailscale(['funnel', `--https=${funnelPort}`, 'off']);
+  if (funnel.code !== 0 && action === 'on')
+    throw new CliError(
+      `Tailscale Funnel did not start: ${(funnel.stderr || funnel.stdout).trim()}\nFunnel must be allowed for this machine in your tailnet's access controls (https://tailscale.com/kb/1223/funnel).`,
+    );
+  await exec('systemctl', ['restart', 'everlit'], { check: false, timeoutMs: 60_000 });
+  if (action === 'on') {
+    out(io, c.green(`The dashboard is on the public internet at ${c.bold(address)}`));
+    out(
+      io,
+      'Anyone can reach the sign-in page there; only you can sign in. Laptops, pairing, setup',
+    );
+    out(
+      io,
+      'and previews stay on your tailnet. A passkey is the strongest way to sign in (Settings).',
+    );
+    out(io, c.dim('Turn it off with: sudo everlit server public off'));
+  } else {
+    out(io, c.green('The public dashboard is off; Everlit is reachable on your tailnet only.'));
+  }
 }

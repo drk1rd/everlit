@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Redactor } from '@everlit/core';
+import type { Redactor, Sandbox } from '@everlit/core';
 
 export interface ShellResult {
   code: number;
@@ -19,6 +19,8 @@ export interface ShellOptions {
   redactor?: Redactor;
   timeoutMs?: number;
   label?: string;
+  /** Run inside the session's container instead of on the host. */
+  sandbox?: Sandbox;
 }
 
 /**
@@ -34,9 +36,12 @@ export function runShell(command: string, opts: ShellOptions): Promise<ShellResu
   let tail = '';
 
   return new Promise((resolve) => {
-    const child = spawn('/bin/sh', ['-c', command], {
-      cwd: opts.cwd,
-      env: opts.env,
+    const run = opts.sandbox
+      ? opts.sandbox.wrap('/bin/sh', ['-c', command], { cwd: opts.cwd, env: opts.env })
+      : { command: '/bin/sh', args: ['-c', command], env: opts.env };
+    const child = spawn(run.command, run.args, {
+      ...(opts.sandbox ? {} : { cwd: opts.cwd }),
+      env: run.env,
       stdio: ['ignore', 'pipe', 'pipe'],
       detached: process.platform !== 'win32',
     });

@@ -63,6 +63,8 @@ export interface SessionHooksDeps {
   prepare?: RunnerHooks['prepare'];
   /** P8: push the branch and open or update the draft PR. */
   publish?(session: Session, repo: Repo): Promise<void>;
+  /** The session ended: release what prepare set up (v0.2: its container). */
+  ended?: RunnerHooks['ended'];
 }
 
 /**
@@ -72,6 +74,7 @@ export interface SessionHooksDeps {
 export function sessionHooks(deps: SessionHooksDeps): RunnerHooks {
   return {
     prepare: deps.prepare,
+    ...(deps.ended ? { ended: deps.ended } : {}),
     firstMessage: everlitFirstMessage,
     async finish(session, repo, result) {
       const lastText = [...deps.store.events.since(session.id)]

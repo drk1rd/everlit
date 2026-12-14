@@ -37,6 +37,7 @@ describe('host config', () => {
       claude: { model: 'claude-opus-5-5', effort: 'high' },
       mirror: { ssh_user: 'everlit' },
       preview: { bind: 'auto' },
+      public: { enabled: false, port: 7421 },
     });
   });
 
@@ -164,5 +165,51 @@ describe('repo and laptop files', () => {
   it('expands ~', () => {
     expect(expandHome('~/code', '/home/a')).toBe('/home/a/code');
     expect(expandHome('/abs', '/home/a')).toBe('/abs');
+  });
+});
+
+describe('agent presets (v0.2)', () => {
+  const base = { data_dir: '/tmp/x', public_url: 'https://e.example.ts.net' };
+  it('expands presets into full Agent Client Protocol definitions', () => {
+    const c = hostConfigSchema.parse({
+      ...base,
+      agents: {
+        default: 'claude',
+        available: [
+          { preset: 'codex' },
+          { preset: 'gemini', id: 'gem', env: { GEMINI_MODEL: 'x' } },
+          { preset: 'opencode' },
+          { preset: 'copilot' },
+          { type: 'acp', id: 'mine', command: 'my-agent' },
+        ],
+      },
+    });
+    expect(c.agents.available[0]).toEqual({
+      type: 'acp',
+      id: 'codex',
+      display_name: 'Codex',
+      command: 'npx',
+      args: ['-y', '@agentclientprotocol/codex-acp'],
+      env: { NO_BROWSER: '1' },
+      startup_timeout_seconds: 180,
+    });
+    expect(c.agents.available[1]).toMatchObject({
+      id: 'gem',
+      command: 'gemini',
+      args: ['--acp'],
+      env: { GEMINI_MODEL: 'x' },
+    });
+    expect(c.agents.available[2]).toMatchObject({ command: 'opencode', args: ['acp'] });
+    expect(c.agents.available[3]).toMatchObject({ command: 'copilot', args: ['--acp', '--stdio'] });
+    expect(c.agents.available[4]).toMatchObject({ id: 'mine', args: [] });
+  });
+
+  it('names the presets it knows when one is misspelled', () => {
+    const r = hostConfigSchema.safeParse({
+      ...base,
+      agents: { available: [{ preset: 'codexx' }] },
+    });
+    expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toMatch(/codex/);
   });
 });

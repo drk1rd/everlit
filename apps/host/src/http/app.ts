@@ -74,12 +74,36 @@ function clientIp(c: Context): string {
 }
 
 /** The REST API under /v1. The dashboard uses only this and the WebSocket. */
-export function createApp(ctx: HostContext): Hono<Env> {
+/**
+ * What the public surface (v0.2, reached through Tailscale Funnel) refuses outright: anything for
+ * laptops and devices, first-run owner setup, GitHub's redirects and dev-server previews. Those
+ * stay on the tailnet. Device tokens are refused there too; only a signed-in browser gets in.
+ */
+const TAILNET_ONLY = [
+  /^\/v1\/hands(\/|$)/,
+  /^\/v1\/devices\/(pair|pairing-codes)$/,
+  /^\/v1\/auth\/setup\//,
+  /^\/v1\/github\/(manifest|manifest-callback|installed|token)$/,
+  /^\/v1\/sessions\/[^/]+\/(preview|bundle|mirror)/,
+];
+
+export type Surface = 'tailnet' | 'public';
+
+/** The public surface's origin: config.public.url, or public_url's host on port 8443. */
+export function publicOrigin(config: HostContext['config']): string {
+  if (config.public.url) return new URL(config.public.url).origin;
+  const u = new URL(config.public_url);
+  u.port = '8443';
+  return u.origin;
+}
+
+export function createApp(ctx: HostContext, surface: Surface = 'tailnet'): Hono<Env> {
   const app = new Hono<Env>();
   const { store, runner, auth } = ctx;
   const signInLimit = new RateLimiter(10, 15 * 60_000);
   const pairLimit = new RateLimiter(10, 15 * 60_000);
-  const allowedOrigin = new URL(ctx.config.public_url).origin;
+  const allowedOrigin =
+    surface === 'public' ? publicOrigin(ctx.config) : new URL(ctx.config.public_url).origin;
 
   app.onError((err, c) => {
     if (err instanceof ZodError) {
@@ -103,9 +127,15 @@ export function createApp(ctx: HostContext): Hono<Env> {
   // Authentication, and an origin check for cookie-authenticated writes (CSRF defence in depth
   // on top of SameSite=Strict).
   app.use('/v1/*', async (c, next) => {
+    if (surface === 'public' && TAILNET_ONLY.some((re) => re.test(c.req.path)))
+      throw new EverlitError('tailnet_only', 'this is only available on your tailnet', 403);
     const authz = c.req.header('authorization');
     const bearer = authz?.startsWith('Bearer ') ? authz.slice(7).trim() : undefined;
-    const principal = auth.resolve(bearer, getCookie(c, SESSION_COOKIE));
+    // On the public surface only a browser's sign-in counts, never a device token.
+    const principal = auth.resolve(
+      surface === 'public' ? undefined : bearer,
+      getCookie(c, SESSION_COOKIE),
+    );
     if (principal) c.set('principal', principal);
     const isPublic = PUBLIC.some((re) => re.test(c.req.path));
     if (!principal && !isPublic) throw new AuthError();

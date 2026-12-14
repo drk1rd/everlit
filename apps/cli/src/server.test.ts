@@ -4,7 +4,7 @@ import path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { hostConfigSchema, loadYamlFile, parseEnvFile } from '@everlit/core';
-import { serverInstall, serverPlan } from './commands/server.js';
+import { serverInstall, serverPlan, serverPublic, setPublicEnabled } from './commands/server.js';
 import type { Io } from './io.js';
 
 // Any existing file stands in for the host bundle in tests.
@@ -86,5 +86,36 @@ describe('everlit server install', () => {
     await serverInstall(t.io, { dryRun: true, publicUrl: 'https://x.ts.net' });
     expect(t.output()).toContain('systemctl enable --now everlit.service');
     expect(fs.readdirSync(root)).toEqual([]);
+  });
+});
+
+describe('everlit server public (v0.2)', () => {
+  it('turns the public dashboard on and off in config.yaml, keeping comments', async () => {
+    const text =
+      '# Everlit host configuration.\ndata_dir: /var/lib/everlit\nport: 7420 # local\npublic_url: https://e.example.ts.net\n';
+    const on = setPublicEnabled(text, true);
+    expect(on).toContain('# Everlit host configuration.');
+    expect(on).toContain('port: 7420 # local');
+    expect(on).toMatch(/public:\n {2}enabled: true/);
+    expect(setPublicEnabled(on, false)).toMatch(/public:\n {2}enabled: false/);
+  });
+
+  it('refuses to go public before the owner exists', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'everlit-root-'));
+    fs.mkdirSync(path.join(root, 'etc/everlit'), { recursive: true });
+    const http = await import('node:http');
+    const srv = http.createServer((_q, r) => r.end(JSON.stringify({ setup_required: true })));
+    await new Promise<void>((r) => srv.listen(0, '127.0.0.1', () => r()));
+    const port = (srv.address() as { port: number }).port;
+    fs.writeFileSync(
+      path.join(root, 'etc/everlit/config.yaml'),
+      `port: ${port}\npublic_url: https://e.example.ts.net\n`,
+    );
+    const t = io({ EVERLIT_ROOT: root });
+    await expect(serverPublic(t.io, 'on')).rejects.toThrow(/owner account/);
+    expect(fs.readFileSync(path.join(root, 'etc/everlit/config.yaml'), 'utf8')).not.toMatch(
+      /^public:/m,
+    );
+    srv.close();
   });
 });

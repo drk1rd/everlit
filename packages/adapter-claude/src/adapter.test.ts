@@ -10,7 +10,13 @@ import {
   runAdapterConformance,
   type SessionContext,
 } from '@everlit/agent';
-import { ClaudeAdapter, mapSdkMessage, newMapState, repoInstructions } from './index.js';
+import {
+  ClaudeAdapter,
+  mapSdkMessage,
+  newMapState,
+  repoInstructions,
+  spawnInSandbox,
+} from './index.js';
 
 /**
  * A stand-in for the SDK's query(): reads the prompt stream and answers like Claude Code would,
@@ -342,5 +348,45 @@ describe('mapSdkMessage', () => {
     fs.mkdirSync(path.join(d, '.claude'));
     fs.writeFileSync(path.join(d, '.claude', 'CLAUDE.md'), 'x');
     expect(repoInstructions(d)).toContain('(.claude/CLAUDE.md)');
+  });
+});
+
+describe('spawnInSandbox (v0.2 session containers)', () => {
+  it('starts Claude Code through the sandbox, values in the environment and not on the command line', async () => {
+    const seen: { command: string; args: string[]; env: Record<string, string | undefined> }[] = [];
+    const sandbox = {
+      describe: 'test sandbox',
+      wrap(
+        command: string,
+        args: string[],
+        opts: { cwd?: string; env: Record<string, string | undefined> },
+      ) {
+        seen.push({ command, args, env: opts.env });
+        // Stand in for `docker exec`: run the command here.
+        return {
+          command: process.execPath,
+          args: ['-e', 'process.stdout.write(process.env.ANTHROPIC_API_KEY ?? "")'],
+          env: { ANTHROPIC_API_KEY: String(opts.env.ANTHROPIC_API_KEY) },
+        };
+      },
+    };
+    const child = spawnInSandbox(sandbox, {
+      command: process.execPath,
+      args: ['cli.js', '--output-format', 'stream-json'],
+      cwd: '/work',
+      env: { ANTHROPIC_API_KEY: 'sk-ant-test' },
+      signal: new AbortController().signal,
+    });
+    const out = await new Promise<string>((resolve) => {
+      let s = '';
+      child.stdout.on('data', (d: Buffer) => (s += d.toString()));
+      child.on('exit', () => resolve(s));
+    });
+    // A JavaScript build runs on the container's own Node; the key arrives through the environment.
+    expect(seen[0]).toMatchObject({
+      command: 'node',
+      args: ['cli.js', '--output-format', 'stream-json'],
+    });
+    expect(out).toBe('sk-ant-test');
   });
 });

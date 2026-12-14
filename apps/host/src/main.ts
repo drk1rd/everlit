@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { exportAgentKeys } from './agent-keys.js';
 import {
   ConfigError,
   EVERLIT_VERSION,
@@ -81,6 +82,10 @@ async function main(): Promise<void> {
       secrets: loadEnvFile(hostSecretsSchema, envFile),
       configDir: path.dirname(path.resolve(configFile)),
     };
+    // Other keys in everlit.env are for other agents (OPENAI_API_KEY, GEMINI_API_KEY, …):
+    // agent processes inherit the host's environment, so put them there. The host's own
+    // secrets stay out of it.
+    exportAgentKeys(fs.readFileSync(envFile, 'utf8'));
   }
   // The API key lives only in the host's memory and the Claude Code process; never in env for tools.
   delete process.env.ANTHROPIC_API_KEY;

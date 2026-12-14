@@ -4,7 +4,7 @@ import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import { EverlitError, liveOnlyEventTypes, type StoredEvent } from '@everlit/core';
 import { clientToHostSchema, PING_INTERVAL_MS, type HostToClient } from '@everlit/protocol';
 import type { Principal } from '../auth/service.js';
-import { SESSION_COOKIE } from './app.js';
+import { publicOrigin, SESSION_COOKIE } from './app.js';
 import type { HostContext } from './context.js';
 import { approvalView, sessionViewFrom } from './views.js';
 
@@ -62,7 +62,12 @@ export class SocketHub {
   }
 
   /** Wire into the HTTP server's upgrade event. */
-  handleUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer): void {
+  handleUpgrade(
+    req: IncomingMessage,
+    socket: Duplex,
+    head: Buffer,
+    surface: 'tailnet' | 'public' = 'tailnet',
+  ): void {
     const url = new URL(req.url ?? '/', 'http://x');
     const deny = (status: number, msg: string) => {
       socket.write(`HTTP/1.1 ${status} ${msg}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
@@ -70,8 +75,15 @@ export class SocketHub {
     };
     if (url.pathname !== '/v1/clients' && url.pathname !== '/v1/hands')
       return deny(404, 'Not Found');
+    // The public surface (v0.2) carries signed-in browsers only: no laptop daemon, no tokens.
+    if (surface === 'public' && url.pathname !== '/v1/clients') return deny(403, 'Forbidden');
     const authz = req.headers.authorization;
-    const bearer = authz?.startsWith('Bearer ') ? authz.slice(7).trim() : undefined;
+    const bearer =
+      surface === 'public'
+        ? undefined
+        : authz?.startsWith('Bearer ')
+          ? authz.slice(7).trim()
+          : undefined;
     const principal = this.ctx.auth.resolve(
       bearer,
       parseCookies(req.headers.cookie)[SESSION_COOKIE],
@@ -79,8 +91,11 @@ export class SocketHub {
     if (!principal) return deny(401, 'Unauthorized');
     if (principal.via === 'cookie') {
       const origin = req.headers.origin;
-      if (origin && origin !== new URL(this.ctx.config.public_url).origin)
-        return deny(403, 'Forbidden');
+      const allowed =
+        surface === 'public'
+          ? publicOrigin(this.ctx.config)
+          : new URL(this.ctx.config.public_url).origin;
+      if (origin && origin !== allowed) return deny(403, 'Forbidden');
     }
     if (url.pathname === '/v1/hands') {
       if (principal.kind !== 'laptop' || !this.handsHandler) return deny(403, 'Forbidden');

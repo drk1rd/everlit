@@ -1,4 +1,4 @@
-import type { AgentEvent, SessionMode } from '@everlit/core';
+import type { AgentEvent, Sandbox, SessionMode } from '@everlit/core';
 
 export type { AgentEvent } from '@everlit/core';
 
@@ -85,6 +85,12 @@ export interface StartInput {
    * Never placed in prompts or events.
    */
   toolEnv?: Record<string, string>;
+  /**
+   * Set when the session is isolated: start the agent process through it, so the agent and
+   * every command it runs live inside the session's container. Adapters that cannot use it run
+   * on the host, and the runner says so.
+   */
+  sandbox?: Sandbox;
 }
 
 /** Coarse tool categories (the Agent Client Protocol's ToolKind), used for plan-mode emulation. */

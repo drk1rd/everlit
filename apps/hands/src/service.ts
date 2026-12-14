@@ -33,6 +33,8 @@ export function servicePlan(opts: {
    */
   path?: string;
   uid?: number;
+  /** Windows: the account whose logon starts the daemon (default: the current one). */
+  user?: string;
 }): ServicePlan {
   const home = opts.home ?? os.homedir();
   const platform = opts.platform ?? process.platform;
@@ -107,25 +109,60 @@ WantedBy=default.target
     };
   }
   if (platform === 'win32') {
-    const tr = args.map((a) => `"${a}"`).join(' ');
+    // A task definition rather than `schtasks /SC ONLOGON`: tasks made that way are stopped
+    // after 72 hours and never restarted. This one has no time limit, restarts after a failure,
+    // keeps running on battery, and runs as the signed-in user without admin rights.
+    const xml = path.join(logDir, 'everlit-hands-task.xml');
+    const esc = (t: string) =>
+      t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const user = opts.user ?? windowsUser();
     return {
       platform,
       description: 'logon scheduled task EverlitHands',
-      files: {},
+      files: {
+        [xml]: `<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo><Description>Everlit laptop daemon (hands)</Description></RegistrationInfo>
+  <Triggers>
+    <LogonTrigger>
+      <Enabled>true</Enabled>${user ? `\n      <UserId>${esc(user)}</UserId>` : ''}
+    </LogonTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <RestartOnFailure>
+      <Interval>PT1M</Interval>
+      <Count>999</Count>
+    </RestartOnFailure>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <Hidden>true</Hidden>
+    <Enabled>true</Enabled>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>${esc(opts.node)}</Command>
+      <Arguments>${esc(
+        args
+          .slice(1)
+          .map((a) => `"${a}"`)
+          .join(' '),
+      )}</Arguments>
+    </Exec>
+  </Actions>
+</Task>
+`,
+      },
       commands: [
-        [
-          'schtasks',
-          '/Create',
-          '/F',
-          '/SC',
-          'ONLOGON',
-          '/RL',
-          'LIMITED',
-          '/TN',
-          'EverlitHands',
-          '/TR',
-          tr,
-        ],
+        ['schtasks', '/Create', '/F', '/TN', 'EverlitHands', '/XML', xml],
         ['schtasks', '/Run', '/TN', 'EverlitHands'],
       ],
     };
@@ -139,7 +176,10 @@ WantedBy=default.target
 export async function installService(plan: ServicePlan): Promise<void> {
   for (const [file, content] of Object.entries(plan.files)) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, content);
+    // Windows reads task definitions as UTF-16 with a byte-order mark.
+    if (file.endsWith('-task.xml'))
+      fs.writeFileSync(file, Buffer.from(`\ufeff${content}`, 'utf16le'));
+    else fs.writeFileSync(file, content);
   }
   for (const [i, cmd] of plan.commands.entries()) {
     const r = await exec(cmd[0]!, cmd.slice(1), { check: false, timeoutMs: 30_000 });
@@ -168,6 +208,16 @@ export async function uninstallService(
       force: true,
     });
   } else if (platform === 'win32') {
+    // Stop the running daemon too, not just the task that starts it.
+    await exec('schtasks', ['/End', '/TN', 'EverlitHands'], { check: false });
     await exec('schtasks', ['/Delete', '/F', '/TN', 'EverlitHands'], { check: false });
+    fs.rmSync(path.join(home, '.everlit', 'everlit-hands-task.xml'), { force: true });
   }
+}
+
+/** DOMAIN\\user of the signed-in Windows account, when the environment says. */
+function windowsUser(): string | undefined {
+  const u = process.env.USERNAME;
+  if (!u) return undefined;
+  return process.env.USERDOMAIN ? `${process.env.USERDOMAIN}\\${u}` : u;
 }

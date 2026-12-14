@@ -1,5 +1,5 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
-import { EVERLIT_VERSION, type AgentEvent, type SessionMode } from '@everlit/core';
+import { EVERLIT_VERSION, type AgentEvent, type Sandbox, type SessionMode } from '@everlit/core';
 import {
   AsyncQueue,
   type AdapterLogger,
@@ -119,6 +119,7 @@ class AcpProcess {
     cwd: string,
     toolEnv: Record<string, string>,
     private log: AdapterLogger,
+    sandbox?: Sandbox,
   ) {
     const base = { ...(opts.baseEnv ?? process.env) };
     for (const k of HOST_ONLY_ENV) delete base[k];
@@ -129,9 +130,15 @@ class AcpProcess {
         (_, name: string) => base[name] ?? '',
       );
     }
-    this.child = spawn(opts.command, opts.args ?? [], {
-      cwd,
-      env: { ...base, ...expanded, ...toolEnv } as NodeJS.ProcessEnv,
+    const env = { ...base, ...expanded, ...toolEnv };
+    // An isolated session runs the agent inside its container; the agent must be installed in
+    // the container's image.
+    const run = sandbox
+      ? sandbox.wrap(opts.command, opts.args ?? [], { cwd, env })
+      : { command: opts.command, args: opts.args ?? [], env };
+    this.child = spawn(run.command, run.args, {
+      ...(sandbox ? {} : { cwd }),
+      env: run.env as NodeJS.ProcessEnv,
       stdio: ['pipe', 'pipe', 'pipe'],
     });
     this.exited = new Promise((resolve) => {
@@ -225,7 +232,7 @@ class AcpSession implements AgentSession {
     private ctx: SessionContext,
     private log: AdapterLogger,
   ) {
-    this.proc = new AcpProcess(adapter.options, input.cwd, input.toolEnv ?? {}, log);
+    this.proc = new AcpProcess(adapter.options, input.cwd, input.toolEnv ?? {}, log, input.sandbox);
     this.wire();
     this.inbox.push(input.firstMessage);
     this.ready = this.open();
@@ -247,7 +254,12 @@ class AcpSession implements AgentSession {
       ? [
           {
             name: this.ctx.handsMcp.name,
-            command: this.ctx.handsMcp.command,
+            // Inside a container the bridge runs on the container's Node; its script is mounted
+            // at the same path.
+            command:
+              this.input.sandbox && this.ctx.handsMcp.command === process.execPath
+                ? 'node'
+                : this.ctx.handsMcp.command,
             args: this.ctx.handsMcp.args,
             env: Object.entries(this.ctx.handsMcp.env).map(([name, value]) => ({ name, value })),
           },
