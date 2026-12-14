@@ -5,7 +5,7 @@
 - **Session containers.** A repo with a `devcontainer.json` (or `container: <image>` in env.yaml) runs each session in its own container: the agent, its commands and setup run inside, with only the worktree, the repo's git data and caches mounted. Glibc images; falls back to the host with a warning when Docker or the image cannot be used.
 - **Agent presets.** `- { preset: codex }`, `gemini`, `opencode` and `copilot` in config.yaml. Keys for other agents go in everlit.env.
 - **The dashboard without Tailscale.** `everlit server public on|off|status` publishes a restricted, sign-in-only copy of the dashboard through Tailscale Funnel.
-- **Windows.** The laptop daemon is registered from a task definition, with no time limit and restart on failure (tasks made with `schtasks /SC ONLOGON` stop after 72 hours), and is tested on Windows in CI.
+- **Windows.** The laptop daemon is registered from a task definition with no time limit (tasks made with `schtasks /SC ONLOGON` stop after 72 hours) and runs under a small supervisor that restarts it if it dies, which Task Scheduler does not. The build now works on Windows, and CI installs the daemon as a real logon task, runs a session's command through it, kills it and watches it come back.
 - **Demo.** A recorded session (`pnpm demo`) in the README and on the website.
 - **Fixes:** a session waiting on an approval or a reply shows as needing you everywhere; approvals are stored after the tool call that led to them; setup in a repo without a lockfile no longer commits one; flaky tests made deterministic.
 - **CI:** current Actions, Dependabot and CodeQL.
