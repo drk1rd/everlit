@@ -53,16 +53,16 @@ export function parseDiff(diff: string): FileDiff[] {
 }
 
 const statusTone: Record<string, string> = {
-  A: 'text-emerald-300',
-  D: 'text-red-300',
-  R: 'text-sky-300',
-  M: 'text-amber-300',
+  A: 'text-white',
+  D: 'text-neutral-500',
+  R: 'text-neutral-300',
+  M: 'text-neutral-300',
 };
 
 function FileBlock({ f }: { f: FileDiff }) {
   const [open, setOpen] = useState(f.lines.length < 400);
   return (
-    <div className="overflow-hidden rounded-xl border border-neutral-800">
+    <div className="overflow-hidden rounded-sm border border-neutral-800">
       <button
         onClick={() => setOpen((o) => !o)}
         className="flex w-full items-center gap-2 bg-neutral-900 px-3 py-2 text-left text-sm"
@@ -72,8 +72,8 @@ function FileBlock({ f }: { f: FileDiff }) {
           {f.path}
         </span>
         <span className="shrink-0 font-mono text-xs">
-          <span className="text-emerald-400">+{f.added}</span>{' '}
-          <span className="text-red-400">−{f.removed}</span>
+          <span className="text-neutral-200">+{f.added}</span>{' '}
+          <span className="text-neutral-500">−{f.removed}</span>
         </span>
       </button>
       {open && (
@@ -87,9 +87,9 @@ function FileBlock({ f }: { f: FileDiff }) {
                   key={i}
                   className={cx(
                     'px-3 whitespace-pre',
-                    l.startsWith('+') && 'bg-emerald-500/10 text-emerald-200',
-                    l.startsWith('-') && 'bg-red-500/10 text-red-200',
-                    l.startsWith('@@') && 'text-sky-300/70',
+                    l.startsWith('+') && 'bg-neutral-800/70 text-white',
+                    l.startsWith('-') && 'bg-neutral-950 text-neutral-500',
+                    l.startsWith('@@') && 'text-neutral-500',
                     !/^[+\-@]/.test(l) && 'text-neutral-400',
                   )}
                 >
@@ -118,8 +118,8 @@ export function DiffView({
     <div className="space-y-3">
       <p className="text-sm text-neutral-400">
         {files.length} file{files.length === 1 ? '' : 's'} changed ·{' '}
-        <span className="text-emerald-400">+{added}</span>{' '}
-        <span className="text-red-400">−{removed}</span>
+        <span className="text-neutral-200">+{added}</span>{' '}
+        <span className="text-neutral-500">−{removed}</span>
       </p>
       {parsed.map((f) => (
         <FileBlock key={f.path} f={f} />

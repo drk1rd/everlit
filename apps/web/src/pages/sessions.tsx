@@ -47,7 +47,7 @@ export function SessionsPage() {
         action={
           <Link
             to="/sessions/new"
-            className="rounded-lg bg-amber-400 px-3.5 py-2 text-sm font-medium text-neutral-950"
+            className="rounded-sm border border-white bg-white px-3.5 py-2 text-sm font-medium text-black hover:bg-neutral-200"
           >
             New
           </Link>
@@ -152,7 +152,10 @@ export function NewSessionPage() {
         <PageTitle>New session</PageTitle>
         <Empty>
           Import a repo first.{' '}
-          <Link to="/repos" className="text-amber-300 hover:underline">
+          <Link
+            to="/repos"
+            className="text-white underline underline-offset-2 hover:text-neutral-300"
+          >
             Go to Repos
           </Link>
         </Empty>
@@ -274,7 +277,7 @@ function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div className="inline-flex rounded-lg bg-neutral-900 p-0.5" role="group" aria-label={label}>
+    <div className="inline-flex rounded-sm bg-neutral-900 p-0.5" role="group" aria-label={label}>
       {options.map(([v, l]) => (
         <button
           type="button"

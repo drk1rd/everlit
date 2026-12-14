@@ -77,27 +77,31 @@ export function needsOwner(s: SessionView): boolean {
 // Pieces
 // ---------------------------------------------------------------------------
 
+/*
+ * Grayscale only. Weight and contrast carry meaning: anything that needs the owner is solid
+ * white; work in progress is outlined in light gray; finished work is quieter; the rest recedes.
+ */
 const tone: Record<string, string> = {
-  running: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30',
-  starting: 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30',
-  waiting: 'bg-amber-500/15 text-amber-300 ring-amber-500/30',
-  ready_for_review: 'bg-sky-500/15 text-sky-300 ring-sky-500/30',
-  failed: 'bg-red-500/15 text-red-300 ring-red-500/30',
-  queued: 'bg-neutral-500/15 text-neutral-300 ring-neutral-500/30',
+  needs: 'border-white bg-white text-black',
+  running: 'border-neutral-400 text-neutral-100',
+  starting: 'border-neutral-400 text-neutral-100',
+  ready_for_review: 'border-neutral-600 text-neutral-200',
+  failed: 'border-neutral-300 border-dashed text-neutral-100',
+  queued: 'border-neutral-800 text-neutral-400',
 };
 
 export function StateBadge({ s }: { s: Pick<SessionView, 'state' | 'wait_reason'> }) {
+  const key = s.state === 'waiting' || (s.state === 'running' && s.wait_reason) ? 'needs' : s.state;
   return (
     <span
       className={cx(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset',
-        (s.state === 'running' && s.wait_reason ? tone.waiting : tone[s.state]) ??
-          'bg-neutral-500/10 text-neutral-400 ring-neutral-500/20',
+        'inline-flex shrink-0 items-center gap-1.5 border px-1.5 py-px font-mono text-[11px] tracking-wide uppercase',
+        tone[key] ?? 'border-neutral-800 text-neutral-500',
       )}
     >
-      {(s.state === 'running' || s.state === 'starting') && !s.wait_reason && (
-        <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
-      )}
+      {key === 'running' || key === 'starting' ? (
+        <span className="size-1.5 animate-pulse bg-neutral-100" />
+      ) : null}
       {stateLabel(s)}
     </span>
   );
@@ -105,9 +109,7 @@ export function StateBadge({ s }: { s: Pick<SessionView, 'state' | 'wait_reason'
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx('rounded-xl border border-neutral-800 bg-neutral-900/60', className)}>
-      {children}
-    </div>
+    <div className={cx('rounded-sm border border-neutral-800 bg-black', className)}>{children}</div>
   );
 }
 
@@ -123,7 +125,9 @@ export function Section({
   return (
     <section className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold tracking-wide text-neutral-400 uppercase">{title}</h2>
+        <h2 className="font-mono text-[11px] tracking-[0.14em] text-neutral-500 uppercase">
+          {title}
+        </h2>
         {action}
       </div>
       {children}
@@ -133,8 +137,10 @@ export function Section({
 
 export function PageTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-3">
-      <h1 className="min-w-0 truncate text-xl font-semibold text-neutral-50">{children}</h1>
+    <div className="mb-6 flex items-end justify-between gap-3 border-b border-neutral-800 pb-4">
+      <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-white">
+        {children}
+      </h1>
       {action}
     </div>
   );
@@ -150,12 +156,15 @@ export function Button({ variant = 'secondary', size = 'md', className, ...rest 
     <button
       {...rest}
       className={cx(
-        'inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex items-center justify-center gap-1.5 rounded-sm border font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
         size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-2 text-sm',
-        variant === 'primary' && 'bg-amber-400 text-neutral-950 hover:bg-amber-300',
-        variant === 'secondary' && 'bg-neutral-800 text-neutral-100 hover:bg-neutral-700',
-        variant === 'danger' && 'bg-red-500/15 text-red-300 hover:bg-red-500/25',
-        variant === 'ghost' && 'text-neutral-300 hover:bg-neutral-800',
+        variant === 'primary' && 'border-white bg-white text-black hover:bg-neutral-200',
+        variant === 'secondary' &&
+          'border-neutral-700 bg-black text-neutral-100 hover:border-neutral-400',
+        // Destructive actions read as such by their label and an underline on hover, not by colour.
+        variant === 'danger' &&
+          'border-neutral-800 bg-black text-neutral-400 hover:border-neutral-500 hover:text-white hover:underline',
+        variant === 'ghost' && 'border-transparent text-neutral-400 hover:text-white',
         className,
       )}
     />
@@ -173,7 +182,7 @@ export function Field({
 }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-sm font-medium text-neutral-200">{label}</span>
+      <span className="text-xs font-medium tracking-wide text-neutral-400 uppercase">{label}</span>
       {children}
       {hint ? <span className="block text-xs text-neutral-500">{hint}</span> : null}
     </label>
@@ -181,7 +190,7 @@ export function Field({
 }
 
 const inputCls =
-  'w-full min-w-0 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-amber-400 focus:outline-none';
+  'w-full min-w-0 rounded-sm border border-neutral-800 bg-black px-3 py-2 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-neutral-300 focus:outline-none';
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cx(inputCls, props.className)} />;
@@ -197,7 +206,7 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-neutral-800 px-4 py-8 text-center text-sm text-neutral-500">
+    <div className="border border-dashed border-neutral-800 px-4 py-8 text-center text-sm text-neutral-500">
       {children}
     </div>
   );
@@ -206,7 +215,8 @@ export function Empty({ children }: { children: ReactNode }) {
 export function ErrorNote({ error }: { error: unknown }) {
   if (!error) return null;
   return (
-    <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">
+    <p className="border-l-2 border-white bg-neutral-950 px-3 py-2 text-sm text-neutral-100">
+      <span className="font-semibold">Error. </span>
       {(error as Error).message}
     </p>
   );
@@ -214,7 +224,7 @@ export function ErrorNote({ error }: { error: unknown }) {
 
 export function Spinner() {
   return (
-    <span className="inline-block size-4 animate-spin rounded-full border-2 border-neutral-600 border-t-amber-400" />
+    <span className="inline-block size-4 animate-spin rounded-full border-2 border-neutral-700 border-t-white" />
   );
 }
 
@@ -224,18 +234,18 @@ export function SessionRow({ s }: { s: SessionView }) {
     <Link
       to="/sessions/$id"
       params={{ id: s.id }}
-      className="flex items-start gap-3 border-b border-neutral-800/80 px-3 py-3 last:border-0 hover:bg-neutral-800/40"
+      className="flex items-start gap-3 border-b border-neutral-900 px-3 py-3 last:border-0 hover:bg-neutral-950"
     >
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <span className="truncate font-medium text-neutral-100">{s.name}</span>
-          <span className="truncate text-xs text-neutral-500">{s.repo_full_name}</span>
+        <div className="flex items-baseline gap-2">
+          <span className="truncate font-mono text-sm text-white">{s.name}</span>
+          <span className="truncate font-mono text-xs text-neutral-600">{s.repo_full_name}</span>
         </div>
-        <p className="mt-0.5 line-clamp-1 text-sm text-neutral-400">{s.prompt}</p>
+        <p className="mt-1 line-clamp-1 text-sm text-neutral-400">{s.prompt}</p>
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-1">
+      <div className="flex shrink-0 flex-col items-end gap-1.5">
         <StateBadge s={s} />
-        <span className="text-xs text-neutral-500">
+        <span className="font-mono text-[11px] text-neutral-600 tabular-nums">
           {money(s.cost_usd)} · {ago(s.ended_at ?? s.started_at ?? s.created_at)}
         </span>
       </div>
@@ -250,7 +260,7 @@ function Inline({ text }: { text: string }) {
     <>
       {parts.map((t, i) =>
         t.startsWith('`') && t.endsWith('`') && t.length > 2 ? (
-          <code key={i} className="rounded bg-neutral-800/80 px-1 py-0.5 font-mono text-[0.88em]">
+          <code key={i} className="bg-neutral-900 px-1 py-0.5 font-mono text-[0.88em] text-white">
             {t.slice(1, -1)}
           </code>
         ) : t.startsWith('**') && t.endsWith('**') && t.length > 4 ? (
@@ -305,7 +315,10 @@ function Blocks({ text }: { text: string }) {
       flushPara();
       flushList();
       out.push(
-        <div key={out.length} className="pt-1 text-sm font-semibold tracking-wide text-neutral-300">
+        <div
+          key={out.length}
+          className="pt-1 font-mono text-[11px] tracking-[0.14em] text-neutral-400 uppercase"
+        >
           <Inline text={h[2]!} />
         </div>,
       );
@@ -337,7 +350,7 @@ export function Prose({ text }: { text: string }) {
         i % 2 === 1 ? (
           <pre
             key={i}
-            className="overflow-x-auto rounded-lg bg-neutral-950 p-3 text-[13px] text-neutral-200"
+            className="overflow-x-auto border border-neutral-900 bg-neutral-950 p-3 text-[13px] text-neutral-200"
           >
             <code>{p.replace(/\n$/, '')}</code>
           </pre>

@@ -8,13 +8,12 @@ import { Button, ErrorNote, Field, Input } from '../ui/kit';
 
 function Frame({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-neutral-950 px-4 py-10">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="flex items-center gap-2">
-          <span className="size-3 rounded-full bg-amber-400 shadow-[0_0_14px] shadow-amber-400/70" />
-          <span className="text-xl font-semibold text-neutral-50">Everlit</span>
-        </div>
-        <h1 className="text-lg font-semibold text-neutral-100">{title}</h1>
+    <div className="flex min-h-dvh items-center justify-center bg-black px-4 py-10">
+      <div className="w-full max-w-sm space-y-6 border border-neutral-800 p-8">
+        <div className="font-mono text-sm font-semibold tracking-[0.3em] text-white">EVERLIT</div>
+        <h1 className="border-b border-neutral-800 pb-4 text-xl font-semibold tracking-tight text-white">
+          {title}
+        </h1>
         {children}
       </div>
     </div>
@@ -143,7 +142,7 @@ export function SetupPage() {
           <img
             src={qr}
             alt="Authenticator QR code"
-            className="mx-auto rounded-lg bg-white p-2"
+            className="mx-auto rounded-sm bg-white p-2"
             width={220}
             height={220}
           />

@@ -57,7 +57,7 @@ export function TelegramSettings() {
             href={link.data.url}
             target="_blank"
             rel="noreferrer"
-            className="inline-block rounded-lg bg-amber-400 px-3.5 py-2 font-medium text-neutral-950"
+            className="inline-block rounded-sm border border-white bg-white px-3.5 py-2 text-sm font-medium text-black hover:bg-neutral-200"
           >
             Open @{link.data.bot} in Telegram
           </a>

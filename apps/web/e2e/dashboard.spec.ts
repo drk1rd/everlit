@@ -78,7 +78,7 @@ test('creates the owner with a password and authenticator code', async () => {
   totpSecret = (await page.locator('p.font-mono').textContent())!.trim();
   await page.getByLabel('Code').fill(totp(totpSecret));
   await page.getByRole('button', { name: 'Finish' }).click();
-  await expect(page.getByRole('heading', { name: 'Everlit' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
 });
 
 test('signs out and back in with password and code', async () => {

@@ -77,7 +77,7 @@ export function SettingsPage() {
             laptop, finishes or fails, and when the morning report is ready.
           </p>
           {!pushSupported() && (
-            <p className="text-sm text-amber-300">
+            <p className="text-sm text-neutral-200">
               This browser cannot receive notifications here. On iPhone, add Everlit to the home
               screen first.
             </p>
@@ -195,7 +195,10 @@ export function SettingsPage() {
       <Section title="Agents">
         {q.data && q.data.anthropic_key !== null && (
           <p
-            className={cx('text-sm', q.data.anthropic_key ? 'text-emerald-300' : 'text-amber-300')}
+            className={cx(
+              'text-sm',
+              q.data.anthropic_key ? 'text-neutral-400' : 'font-medium text-white',
+            )}
           >
             {q.data.anthropic_key
               ? 'Anthropic API key: set'
@@ -215,7 +218,12 @@ export function SettingsPage() {
                   )}
                 </span>
                 <span
-                  className={cx('text-xs', a.status?.ok ? 'text-emerald-300' : 'text-amber-300')}
+                  className={cx(
+                    'text-xs',
+                    a.status?.ok
+                      ? 'font-mono text-neutral-400 uppercase'
+                      : 'font-mono font-semibold text-white uppercase',
+                  )}
                 >
                   {a.status ? (a.status.ok ? 'ready' : 'not ready') : ''}
                 </span>

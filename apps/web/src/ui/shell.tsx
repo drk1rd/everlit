@@ -31,7 +31,7 @@ function Icon({ d }: { d: string }) {
       className="size-5"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
@@ -61,48 +61,50 @@ export function Shell({ children }: { children: ReactNode }) {
   const pending = approvals.data?.approvals.length ?? 0;
 
   return (
-    <div className="min-h-dvh bg-neutral-950 text-neutral-200">
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 hidden w-56 flex-col border-r border-neutral-800 bg-neutral-950 px-3 py-5 md:flex">
-        <Link to="/" className="mb-6 flex items-center gap-2 px-2">
-          <span className="size-2.5 rounded-full bg-amber-400 shadow-[0_0_12px] shadow-amber-400/70" />
-          <span className="text-lg font-semibold text-neutral-50">Everlit</span>
+    <div className="min-h-dvh bg-black text-neutral-200">
+      {/* Desktop sidebar: text only, the active page marked by a white rule. */}
+      <aside className="fixed inset-y-0 left-0 hidden w-52 flex-col border-r border-neutral-900 bg-black py-6 md:flex">
+        <Link
+          to="/"
+          className="mb-8 px-5 font-mono text-sm font-semibold tracking-[0.3em] text-white"
+        >
+          EVERLIT
         </Link>
-        <nav className="space-y-0.5">
+        <nav>
           {NAV.map((n) => (
             <Link
               key={n.to}
               to={n.to}
               className={cx(
-                'flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm',
+                'flex items-center border-l-2 px-5 py-1.5 text-sm',
                 active(n.to)
-                  ? 'bg-neutral-800 text-neutral-50'
-                  : 'text-neutral-400 hover:bg-neutral-900 hover:text-neutral-200',
+                  ? 'border-white text-white'
+                  : 'border-transparent text-neutral-500 hover:text-neutral-200',
               )}
             >
-              <Icon d={n.icon} />
               <span className="flex-1">{n.label}</span>
               {n.to === '/approvals' && pending > 0 && (
-                <span className="rounded-full bg-amber-400 px-1.5 text-xs font-semibold text-neutral-950">
+                <span className="bg-white px-1.5 font-mono text-[11px] font-semibold text-black tabular-nums">
                   {pending}
                 </span>
               )}
             </Link>
           ))}
         </nav>
-        <div className="mt-auto px-2 text-xs text-neutral-500">
+        <div className="mt-auto flex items-center gap-2 px-5 font-mono text-[11px] tracking-wide text-neutral-600 uppercase">
+          <span className={cx('size-1.5', live === 'open' ? 'bg-neutral-300' : 'bg-neutral-700')} />
           {live === 'open'
             ? 'Live'
             : live === 'connecting'
-              ? 'Connecting…'
-              : 'Offline, reconnecting…'}
+              ? 'Connecting'
+              : 'Offline, reconnecting'}
         </div>
       </aside>
 
-      <div className="md:pl-56">
-        <main className="mx-auto w-full max-w-4xl px-4 pt-5 pb-28 md:px-8 md:pb-10">
+      <div className="md:pl-52">
+        <main className="mx-auto w-full max-w-4xl px-4 pt-6 pb-28 md:px-10 md:pt-10 md:pb-12">
           {live !== 'open' && (
-            <div className="mb-3 rounded-lg bg-neutral-900 px-3 py-1.5 text-xs text-neutral-400 md:hidden">
+            <div className="mb-3 border border-neutral-800 px-3 py-1.5 font-mono text-[11px] text-neutral-400 uppercase md:hidden">
               {live === 'connecting' ? 'Connecting…' : 'Offline, reconnecting…'}
             </div>
           )}
@@ -111,7 +113,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Phone tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-neutral-800 bg-neutral-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-neutral-800 bg-black pb-[env(safe-area-inset-bottom)] md:hidden">
         {TABS.map((to) => {
           const n = NAV.find((x) => x.to === to)!;
           return (
@@ -120,13 +122,13 @@ export function Shell({ children }: { children: ReactNode }) {
               to={to}
               className={cx(
                 'relative flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px]',
-                active(to) ? 'text-amber-300' : 'text-neutral-400',
+                active(to) ? 'text-white' : 'text-neutral-500',
               )}
             >
               <Icon d={n.icon} />
               {n.label}
               {to === '/approvals' && pending > 0 && (
-                <span className="absolute top-1 right-[calc(50%-18px)] rounded-full bg-amber-400 px-1 text-[10px] font-semibold text-neutral-950">
+                <span className="absolute top-1 right-[calc(50%-18px)] bg-white px-1 font-mono text-[10px] font-semibold text-black">
                   {pending}
                 </span>
               )}
@@ -137,7 +139,7 @@ export function Shell({ children }: { children: ReactNode }) {
           to="/more"
           className={cx(
             'flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px]',
-            active('/more') ? 'text-amber-300' : 'text-neutral-400',
+            active('/more') ? 'text-white' : 'text-neutral-500',
           )}
         >
           <Icon d="M5 12h.01M12 12h.01M19 12h.01" />
@@ -155,7 +157,7 @@ export function MoreMenu() {
         <Link
           key={n.to}
           to={n.to}
-          className="flex items-center gap-3 rounded-xl border border-neutral-800 bg-neutral-900/60 px-4 py-3.5 text-neutral-100"
+          className="flex items-center gap-3 border border-neutral-800 bg-black px-4 py-3.5 text-neutral-100"
         >
           <Icon d={n.icon} />
           {n.label}

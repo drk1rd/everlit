@@ -75,7 +75,7 @@ export function GithubSettings() {
           {s.install_url && (
             <a
               href={s.install_url}
-              className="rounded-lg bg-neutral-800 px-3.5 py-2 text-sm text-neutral-100 hover:bg-neutral-700"
+              className="rounded-sm bg-neutral-800 px-3.5 py-2 text-sm text-neutral-100 hover:bg-neutral-700"
             >
               {s.installations.length ? 'Change repo access or add accounts' : 'Install the app'}
             </a>

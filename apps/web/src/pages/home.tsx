@@ -44,13 +44,13 @@ export function HomePage() {
         action={
           <Link
             to="/sessions/new"
-            className="rounded-lg bg-amber-400 px-3.5 py-2 text-sm font-medium text-neutral-950 hover:bg-amber-300"
+            className="rounded-sm border border-white bg-white px-3.5 py-2 text-sm font-medium text-black hover:bg-neutral-200"
           >
             New session
           </Link>
         }
       >
-        Everlit
+        Overview
       </PageTitle>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -64,7 +64,7 @@ export function HomePage() {
                 (a) => !needs.some((s) => s.id === a.session_id),
               ).length,
           )}
-          tone={needs.length ? 'text-amber-300' : undefined}
+          tone={needs.length ? 'text-white' : undefined}
         />
         <Stat label="Queued" value={String(queued.length)} />
         <Stat label="Spent today" value={money(spentToday)} />
@@ -74,7 +74,10 @@ export function HomePage() {
         {laptops.length === 0 ? (
           <>
             No laptop paired yet.{' '}
-            <Link to="/devices" className="text-amber-300 hover:underline">
+            <Link
+              to="/devices"
+              className="text-white underline underline-offset-2 hover:text-neutral-300"
+            >
               Pair one
             </Link>{' '}
             to use laptop tools.
@@ -130,9 +133,13 @@ export function HomePage() {
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: string | undefined }) {
   return (
-    <Card className="px-3.5 py-3">
-      <div className="text-xs text-neutral-500">{label}</div>
-      <div className={`mt-0.5 text-xl font-semibold ${tone ?? 'text-neutral-50'}`}>{value}</div>
+    <Card className="px-4 py-3.5">
+      <div className="font-mono text-[11px] tracking-[0.14em] text-neutral-500 uppercase">
+        {label}
+      </div>
+      <div className={`mt-1.5 font-mono text-2xl tabular-nums ${tone ?? 'text-neutral-300'}`}>
+        {value}
+      </div>
     </Card>
   );
 }

@@ -58,7 +58,7 @@ function QueueEdit({ s, onDone }: { s: SessionView; onDone: () => void }) {
   });
   return (
     <form
-      className="space-y-3 border-b border-neutral-800 bg-neutral-900/60 px-3 py-3 last:border-0"
+      className="space-y-3 border-b border-neutral-800 bg-black px-3 py-3 last:border-0"
       onSubmit={(e) => {
         e.preventDefault();
         save.mutate();
@@ -211,9 +211,9 @@ export function QueuePage() {
 
 function EnvBadge({ status }: { status?: string | undefined }) {
   const t: Record<string, string> = {
-    ready: 'text-emerald-300',
-    failed: 'text-red-300',
-    preparing: 'text-amber-300',
+    ready: 'text-neutral-300',
+    failed: 'font-semibold text-white',
+    preparing: 'text-neutral-400',
     pending: 'text-neutral-400',
   };
   return (
@@ -260,7 +260,7 @@ export function ReposPage() {
       </form>
       <ErrorNote error={imp.error} />
       {new URLSearchParams(location.search).get('github') === '1' && (
-        <p className="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">
+        <p className="border border-neutral-700 px-3 py-2 text-sm text-neutral-200">
           GitHub is connected. Import repos from the list below.
         </p>
       )}
@@ -394,7 +394,7 @@ export function RepoPage() {
         action={
           <Link
             to="/sessions/new"
-            className="rounded-lg bg-amber-400 px-3.5 py-2 text-sm font-medium text-neutral-950"
+            className="rounded-sm border border-white bg-white px-3.5 py-2 text-sm font-medium text-black hover:bg-neutral-200"
           >
             New session
           </Link>
@@ -456,7 +456,7 @@ export function RepoPage() {
           </div>
           <ErrorNote error={saveEnv.error ?? check.error ?? fix.error} />
           {showLog && (
-            <pre className="max-h-96 overflow-auto rounded-lg bg-neutral-950 p-3 font-mono text-xs whitespace-pre-wrap text-neutral-300">
+            <pre className="max-h-96 overflow-auto rounded-sm bg-neutral-950 p-3 font-mono text-xs whitespace-pre-wrap text-neutral-300">
               {env.data?.log ?? 'No log yet.'}
             </pre>
           )}
@@ -623,7 +623,7 @@ export function ApprovalsPage() {
                 >
                   <input
                     type="checkbox"
-                    className="mt-1 accent-amber-400"
+                    className="mt-1 accent-white"
                     checked={picked.has(a.id)}
                     onChange={(e) => {
                       const next = new Set(picked);
@@ -642,7 +642,7 @@ export function ApprovalsPage() {
                     <Link
                       to="/sessions/$id"
                       params={{ id: a.session_id }}
-                      className="text-xs text-amber-300 hover:underline"
+                      className="text-xs text-white underline underline-offset-2 hover:text-neutral-300"
                     >
                       Open session · {ago(a.requested_at)}
                     </Link>
@@ -715,7 +715,7 @@ export function ReportBody({ md }: { md: string }) {
           href={internal ? href.slice(location.origin.length) : href}
           target={internal ? undefined : '_blank'}
           rel="noreferrer"
-          className="text-amber-300 hover:underline"
+          className="text-white underline underline-offset-2 hover:text-neutral-300"
         >
           {m[1]}
         </a>
@@ -793,9 +793,9 @@ export function DevicesPage() {
         Devices
       </PageTitle>
       {code && (
-        <Card className="space-y-2 border-amber-500/40 p-4">
+        <Card className="space-y-2 border-neutral-500 p-4">
           <div className="text-sm text-neutral-300">On your laptop, run:</div>
-          <pre className="overflow-x-auto rounded-lg bg-neutral-950 p-3 font-mono text-sm text-amber-200">
+          <pre className="overflow-x-auto border border-neutral-800 bg-neutral-950 p-3 font-mono text-sm text-white">
             {command}
           </pre>
           <div className="flex items-center gap-3 text-xs text-neutral-500">
@@ -835,7 +835,7 @@ export function DevicesPage() {
                       <div className="text-xs text-neutral-500">
                         {d.kind === 'laptop' &&
                           (d.online ? (
-                            <span className="text-emerald-300">Online · </span>
+                            <span className="text-white">Online · </span>
                           ) : (
                             <span className="text-neutral-400">Offline · </span>
                           ))}
@@ -877,7 +877,10 @@ function GithubHint() {
   if (s.data?.connected) return null;
   return (
     <p className="text-xs text-neutral-500">
-      <Link to="/settings" className="text-amber-300 hover:underline">
+      <Link
+        to="/settings"
+        className="text-white underline underline-offset-2 hover:text-neutral-300"
+      >
         Connect GitHub
       </Link>{' '}
       to import from a list of your repositories, push branches and open draft pull requests.

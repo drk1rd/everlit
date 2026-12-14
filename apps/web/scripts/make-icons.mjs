@@ -30,7 +30,7 @@ function png(size, { maskable = false } = {}) {
   const cx = size / 2,
     cy = size / 2;
   const tileR = maskable ? size : size * 0.5; // maskable fills the whole square
-  const corner = size * 0.22;
+  const corner = size * 0.12;
   const light = size * 0.16;
   for (let y = 0; y < size; y++) {
     raw[y * (size * 4 + 1)] = 0;
@@ -44,21 +44,11 @@ function png(size, { maskable = false } = {}) {
         raw[i + 3] = 0;
         continue;
       }
-      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
-      // Base tile colour, with an amber glow fading out from the centre light.
-      let r = 14,
-        g = 14,
-        b = 16;
-      const glow = Math.max(0, 1 - d / (size * 0.42)) ** 2;
-      r += (251 - r) * glow * 0.55;
-      g += (191 - g) * glow * 0.45;
-      b += (36 - b) * glow * 0.2;
-      if (d <= light) {
-        const t = d / light;
-        r = 255;
-        g = 214 - 40 * t;
-        b = 90 - 50 * t;
-      }
+      // A black tile with a solid white square in the middle: the monochrome mark.
+      const inMark = Math.abs(x + 0.5 - cx) <= light && Math.abs(y + 0.5 - cy) <= light;
+      const r = inMark ? 255 : 0,
+        g = r,
+        b = r;
       raw[i] = Math.round(r);
       raw[i + 1] = Math.round(g);
       raw[i + 2] = Math.round(b);
