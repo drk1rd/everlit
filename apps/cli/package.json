@@ -48,7 +48,7 @@
     "@everlit/env": "workspace:*",
     "@everlit/host": "workspace:*",
     "@everlit/store": "workspace:*",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/ws": "^8.18.2",
     "@everlit/web": "workspace:*",
     "@everlit/core": "workspace:*",
